@@ -1,0 +1,143 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Manage Address | KrishiSetu{% endblock %}
+
+{% block content %}
+<style>
+.address-form-container {
+    max-width: 750px;
+    margin: 10px auto;
+}
+
+.address-form-card {
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 5px 22px rgba(0,0,0,0.05);
+}
+
+.address-form-card h1 {
+    color: #245637;
+    margin-bottom: 10px;
+}
+
+.address-form-card .subtitle {
+    color: #718074;
+    margin-bottom: 25px;
+}
+
+.address-form-card p {
+    margin-bottom: 18px;
+}
+
+.address-form-card label {
+    display: block;
+    font-weight: bold;
+    color: #34533b;
+    margin-bottom: 8px;
+}
+
+.address-form-card input,
+.address-form-card select,
+.address-form-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d6e0d5;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fbfdfb;
+}
+
+.address-form-card input:focus,
+.address-form-card select:focus,
+.address-form-card textarea:focus {
+    outline: none;
+    border-color: #39834d;
+}
+
+.address-form-card ul.errorlist {
+    color: #c0392b;
+    margin: 5px 0;
+}
+
+.form-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.save-button {
+    background: #246b3c;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cancel-button {
+    background: #edf2ed;
+    color: #34533b;
+    padding: 13px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+</style>
+
+<div class="address-form-container">
+
+    <div class="address-form-card">
+
+        <h1>
+            {% if editing %}
+                Edit Delivery Address
+            {% else %}
+                Add New Address
+            {% endif %}
+        </h1>
+
+        <p class="subtitle">
+            Enter your delivery details carefully.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <p>
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+                </p>
+
+            {% endfor %}
+
+            <div class="form-buttons">
+
+                <button type="submit" class="save-button">
+                    Save Address
+                </button>
+
+                <a href="{% url 'address_list' %}" class="cancel-button">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

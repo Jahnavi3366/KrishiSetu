@@ -1,0 +1,444 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block content %}
+
+<style>
+.register-page {
+    padding: 55px 20px 75px;
+    background: #f6f8f3;
+    min-height: 80vh;
+}
+
+.register-container {
+    max-width: 920px;
+    margin: auto;
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(24, 67, 43, .09);
+}
+
+.register-header {
+    background: linear-gradient(120deg, #123e2b, #276443);
+    color: white;
+    padding: 35px 45px;
+}
+
+.register-header h1 {
+    margin: 0 0 9px;
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -.5px;
+}
+
+.register-header p {
+    margin: 0;
+    color: #e1eee4;
+    font-size: 15px;
+}
+
+.register-body {
+    padding: 35px 45px 42px;
+}
+
+.register-section {
+    margin-bottom: 30px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.section-number {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e8f2e9;
+    color: #23613d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.section-heading h3 {
+    margin: 0;
+    color: #204c34;
+    font-size: 19px;
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 22px;
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.register-field.full {
+    grid-column: 1 / -1;
+}
+
+.register-field label {
+    font-size: 14px;
+    font-weight: 650;
+    color: #344b3b;
+}
+
+.register-field input,
+.register-field select,
+.register-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 46px;
+    border: 1px solid #dce5dc;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #263b2d;
+    background: #fbfdfb;
+    outline: none;
+    transition: .2s;
+}
+
+.register-field input:focus,
+.register-field select:focus,
+.register-field textarea:focus {
+    border-color: #34784d;
+    box-shadow: 0 0 0 3px rgba(52, 120, 77, .12);
+    background: #fff;
+}
+
+.register-field input[type="file"] {
+    padding: 10px;
+    background: #f6faf6;
+}
+
+.field-error {
+    color: #c0392b;
+    font-size: 12px;
+    margin: 0;
+}
+
+.register-note {
+    background: #f0f7f0;
+    border: 1px solid #dcebdc;
+    color: #365c40;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.register-submit {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    color: white;
+    background: #205d3b;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.register-submit:hover {
+    background: #16462d;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(32, 93, 59, .2);
+}
+
+.register-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #68766c;
+}
+
+.register-footer a {
+    color: #24613d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-footer a:hover {
+    text-decoration: underline;
+}
+
+.error-box {
+    background: #fff0ef;
+    border: 1px solid #f3c6c2;
+    color: #a42c25;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 650px) {
+    .register-page {
+        padding: 25px 12px 40px;
+    }
+
+    .register-header {
+        padding: 27px 23px;
+    }
+
+    .register-header h1 {
+        font-size: 25px;
+    }
+
+    .register-body {
+        padding: 27px 22px;
+    }
+
+    .register-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .register-field.full {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="register-page">
+    <div class="register-container">
+
+        <div class="register-header">
+            <h1>Join KrishiSetu 🌱</h1>
+            <p>Fresh from our farmers, delivered to your doorstep.</p>
+        </div>
+
+        <div class="register-body">
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-box">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="register-section">
+                    <div class="section-heading">
+                        <span class="section-number">1</span>
+                        <h3>Account Information</h3>
+                    </div>
+
+                    <div class="register-grid">
+
+                        <div class="register-field">
+                            <label for="{{ form.username.id_for_label }}">Username</label>
+                            {{ form.username }}
+                            {% for error in form.username.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.email.id_for_label }}">Email address</label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.first_name.id_for_label }}">First name</label>
+                            {{ form.first_name }}
+                            {% for error in form.first_name.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                            {{ form.last_name }}
+                            {% for error in form.last_name.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.phone.id_for_label }}">Phone number</label>
+                            {{ form.phone }}
+                            {% for error in form.phone.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.role.id_for_label }}">I want to register as</label>
+                            {{ form.role }}
+                            {% for error in form.role.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.password1.id_for_label }}">Password</label>
+                            {{ form.password1 }}
+                            {% for error in form.password1.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                            {{ form.password2 }}
+                            {% for error in form.password2.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+
+                <div id="customerFields" class="register-section">
+                    <div class="section-heading">
+                        <span class="section-number">2</span>
+                        <h3>Delivery Address</h3>
+                    </div>
+
+                    <div class="register-note">
+                        Your first saved address will automatically become your default delivery address.
+                    </div>
+
+                    <div class="register-grid">
+
+                        <div class="register-field">
+                            <label>Address type</label>
+                            {{ form.label }}
+                            {% for error in form.label.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label>Recipient name</label>
+                            {{ form.recipient_name }}
+                            {% for error in form.recipient_name.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field full">
+                            <label>House number, street and area</label>
+                            {{ form.address_line }}
+                            {% for error in form.address_line.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label>Landmark</label>
+                            {{ form.landmark }}
+                        </div>
+
+                        <div class="register-field">
+                            <label>City</label>
+                            {{ form.city }}
+                            {% for error in form.city.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label>State</label>
+                            {{ form.state }}
+                            {% for error in form.state.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field">
+                            <label>PIN code</label>
+                            {{ form.pincode }}
+                            {% for error in form.pincode.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    {{ form.address_latitude }}
+                    {{ form.address_longitude }}
+                </div>
+
+                <div id="farmerFields" class="register-section">
+                    <div class="section-heading">
+                        <span class="section-number">2</span>
+                        <h3>Farmer Information</h3>
+                    </div>
+
+                    <div class="register-grid">
+
+                        <div class="register-field full">
+                            <label>Farm location / village / address</label>
+                            {{ form.location }}
+                            {% for error in form.location.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="register-field full">
+                            <label>Upload Farmer Verification Proof</label>
+                            {{ form.farmer_proof }}
+                            <small style="color:#778279;">PDF, JPG or PNG. Maximum file size: 5 MB.</small>
+                            {% for error in form.farmer_proof.errors %}
+                                <p class="field-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                    {{ form.farm_latitude }}
+                    {{ form.farm_longitude }}
+                </div>
+
+                <button type="submit" class="register-submit">
+                    Create My KrishiSetu Account →
+                </button>
+
+                <div class="register-footer">
+                    Already have an account?
+                    <a href="{% url 'user_login' %}">Login here</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const role = document.getElementById("id_role");
+    const customerFields = document.getElementById("customerFields");
+    const farmerFields = document.getElementById("farmerFields");
+
+    function updateRoleFields() {
+        const isCustomer = role.value === "customer";
+
+        customerFields.style.display = isCustomer ? "block" : "none";
+        farmerFields.style.display = isCustomer ? "none" : "block";
+    }
+
+    role.addEventListener("change", updateRoleFields);
+    updateRoleFields();
+});
+</script>
+
+{% endblock %}

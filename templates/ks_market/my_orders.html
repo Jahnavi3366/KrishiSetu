@@ -1,0 +1,315 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}My Orders | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.orders-page {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px 10px 50px;
+}
+
+.orders-page h1 {
+    color: #245c35;
+    margin-bottom: 8px;
+}
+
+.order-card {
+    background: white;
+    border: 1px solid #e1e8dc;
+    border-radius: 13px;
+    margin: 22px 0;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.order-header {
+    background: #f2f7ef;
+    padding: 18px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.order-header p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.order-body {
+    padding: 20px 22px;
+}
+
+.order-product {
+    display: grid;
+    grid-template-columns: 125px minmax(0,1fr) 150px;
+    gap: 20px;
+    align-items: start;
+    padding: 18px 0;
+    border-bottom: 1px solid #edf0e9;
+}
+
+.order-product:last-child {
+    border-bottom: none;
+}
+
+.order-product img {
+    width: 125px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 9px;
+    background: #f2f5ed;
+}
+
+.order-product h3 {
+    color: #245c35;
+    margin: 0 0 9px;
+}
+
+.order-product p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #59645a;
+}
+
+.order-price {
+    text-align: right;
+    font-weight: 700;
+    color: #245c35;
+}
+
+.order-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e5f3e5;
+    color: #24633a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-cancelled {
+    background: #fde9e6;
+    color: #a52e24;
+}
+
+.delivery-box {
+    background: #fafbf8;
+    border: 1px solid #edf0e9;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.delivery-box h4 {
+    margin: 0 0 8px;
+    color: #245c35;
+}
+
+.delivery-box p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.order-total {
+    text-align: right;
+    font-size: 19px;
+    font-weight: 700;
+    color: #245c35;
+    margin-top: 18px;
+}
+
+.payment-info {
+    font-size: 14px;
+    color: #59645a;
+}
+
+.empty-orders {
+    text-align: center;
+    background: white;
+    border: 1px solid #e1e8dc;
+    border-radius: 12px;
+    padding: 50px 20px;
+    margin-top: 25px;
+}
+
+.shop-button {
+    display: inline-block;
+    background: #287b43;
+    color: white;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+@media(max-width: 650px) {
+    .order-product {
+        grid-template-columns: 90px minmax(0,1fr);
+        gap: 12px;
+    }
+
+    .order-product img {
+        width: 90px;
+        height: 90px;
+    }
+
+    .order-price {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+</style>
+
+<div class="orders-page">
+
+    <h1>My Orders</h1>
+    <p>View your purchases and delivery information.</p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+
+                <div>
+                    <strong>Order #{{ order.order_number|slice:":8" }}</strong>
+                    <p>Placed on: {{ order.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+
+                <div>
+                    <span class="order-status {% if order.status == 'cancelled' %}status-cancelled{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                    <p>Payment: {{ order.get_payment_method_display }}</p>
+                    <p>Payment status: {{ order.payment_status|title }}</p>
+                </div>
+
+            </div>
+
+            <div class="order-body">
+
+                {% for item in order.items.all %}
+
+                <div class="order-product">
+
+                    <div>
+                        {% if item.crop_image %}
+                            <img src="{{ item.crop_image }}" alt="{{ item.crop_name }}">
+                        {% elif item.crop and item.crop.image %}
+                            <img src="{{ item.crop.image.url }}" alt="{{ item.crop_name }}">
+                        {% else %}
+                            <div></div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+
+                        <h3>{{ item.crop_name }}</h3>
+
+                        {% if item.crop_variety %}
+                            <p><strong>Variety:</strong> {{ item.crop_variety }}</p>
+                        {% elif item.crop %}
+                            <p><strong>Variety:</strong> {{ item.crop.variety }}</p>
+                        {% endif %}
+
+                        {% if item.crop_category %}
+                            <p><strong>Category:</strong> {{ item.crop_category }}</p>
+                        {% elif item.crop %}
+                            <p><strong>Category:</strong> {{ item.crop.get_category_display }}</p>
+                        {% endif %}
+
+                        {% if item.farming_method %}
+                            <p><strong>Farming:</strong> {{ item.farming_method }}</p>
+                        {% elif item.crop %}
+                            <p><strong>Farming:</strong> {{ item.crop.get_farming_method_display }}</p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Farmer:</strong>
+                            {{ item.farmer_name|default:item.farmer.username }}
+                        </p>
+
+                        {% if item.farmer_location %}
+                            <p><strong>Farmer location:</strong> {{ item.farmer_location }}</p>
+                        {% endif %}
+
+                        <p><strong>Quantity:</strong> {{ item.quantity }} kg</p>
+                        <p><strong>Price:</strong> ₹{{ item.price_per_kg }} / kg</p>
+
+                    </div>
+
+                    <div class="order-price">
+                        Item total<br>
+                        ₹{{ item.subtotal|floatformat:2 }}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+                <div class="delivery-box">
+
+                    <h4>Delivery Details</h4>
+
+                    <p>
+                        <strong>Recipient:</strong>
+                        {{ order.delivery_recipient_name|default:order.customer.get_full_name }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ order.delivery_phone|default:"Not available" }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ order.delivery_address|default:"Address not available" }}
+                    </p>
+
+                </div>
+
+                <p class="payment-info">
+                    <strong>Payment method:</strong>
+                    Cash on Delivery
+                </p>
+
+                <div class="order-total">
+                    Order Total: ₹{{ order.total_amount|floatformat:2 }}
+                </div>
+                <div style="text-align:right;margin-top:18px;">
+                    <a href="{% url 'order_detail' order.id %}"
+                    class="shop-button">
+                        View Order Details →
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-orders">
+            <h2>You haven't placed any orders yet.</h2>
+            <p>Explore fresh products directly from our farmers.</p>
+
+            <a href="{% url 'marketplace' %}" class="shop-button">
+                Start Shopping
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

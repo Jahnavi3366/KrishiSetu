@@ -1,0 +1,654 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}KrishiSetu Assistant{% endblock %}
+
+{% block content %}
+
+<style>
+.chatbot-page {
+    min-height: 85vh;
+    padding: 35px 18px 55px;
+    background: #f4f7f1;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.chatbot-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.chatbot-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.chatbot-heading .assistant-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background: #e0efdc;
+    font-size: 35px;
+}
+
+.chatbot-heading h1 {
+    color: #244b2d;
+    font-size: 32px;
+    margin-bottom: 9px;
+    font-weight: 800;
+}
+
+.chatbot-heading p {
+    color: #718071;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.chatbot-card {
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid #e5ecdf;
+    box-shadow: 0 12px 35px rgba(35, 75, 42, 0.08);
+}
+
+.chatbot-header {
+    background: linear-gradient(120deg, #214e2d, #397b43);
+    padding: 20px 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+}
+
+.bot-avatar {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: rgba(255,255,255,.17);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.bot-info h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+}
+
+.bot-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #d9edda;
+}
+
+.online-dot {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: #a9ef91;
+    margin-right: 5px;
+}
+
+.chat-body {
+    padding: 25px;
+}
+
+.chat-date {
+    text-align: center;
+    margin-bottom: 23px;
+    color: #a0aa9e;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.chat-messages {
+    height: 370px;
+    overflow-y: auto;
+    padding: 5px 3px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    scroll-behavior: smooth;
+}
+
+.message-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 85%;
+}
+
+.message-row.user-row {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 33px;
+    height: 33px;
+    border-radius: 12px;
+    background: #e6f0e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.user-row .message-avatar {
+    background: #e9eee7;
+}
+
+.message-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.message-name {
+    font-size: 11px;
+    color: #899488;
+    padding: 0 5px;
+}
+
+.user-row .message-name {
+    text-align: right;
+}
+
+.message-bubble {
+    padding: 13px 16px;
+    border-radius: 17px 17px 17px 5px;
+    background: #f0f5ec;
+    color: #344b35;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.user-row .message-bubble {
+    background: #2f6b3b;
+    color: white;
+    border-radius: 17px 17px 5px 17px;
+}
+
+.message-time {
+    font-size: 10px;
+    color: #a0aaa0;
+    padding: 0 5px;
+}
+
+.user-row .message-time {
+    text-align: right;
+}
+
+.suggestions {
+    padding: 19px 25px 22px;
+    background: #fbfcfa;
+    border-top: 1px solid #edf1e9;
+}
+
+.suggestions-title {
+    font-size: 12px;
+    color: #718071;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.suggestion-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.suggestion-btn {
+    border: 1px solid #d8e6d3;
+    background: white;
+    color: #376b3c;
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.suggestion-btn:hover {
+    background: #eaf4e6;
+    border-color: #8bb987;
+    transform: translateY(-2px);
+}
+
+.chat-input-area {
+    padding: 19px 25px;
+    border-top: 1px solid #edf1e9;
+    background: white;
+}
+
+.chat-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f5f8f2;
+    border: 1px solid #e2eadf;
+    padding: 7px 8px 7px 17px;
+    border-radius: 15px;
+    transition: .2s;
+}
+
+.chat-form:focus-within {
+    border-color: #6b9c67;
+    box-shadow: 0 0 0 3px rgba(78, 137, 73, .09);
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 12px 0;
+    color: #344b35;
+    font-size: 14px;
+}
+
+.chat-form input::placeholder {
+    color: #9ba79a;
+}
+
+.send-btn {
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 13px;
+    background: #347343;
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+    transition: .2s;
+    flex-shrink: 0;
+}
+
+.send-btn:hover {
+    background: #245a31;
+    transform: scale(1.04);
+}
+
+.chat-footer {
+    text-align: center;
+    color: #9aa497;
+    font-size: 11px;
+    margin-top: 13px;
+}
+
+@media (max-width: 600px) {
+    .chatbot-page {
+        padding: 25px 10px 35px;
+    }
+
+    .chatbot-heading h1 {
+        font-size: 25px;
+    }
+
+    .chatbot-header {
+        padding: 16px;
+    }
+
+    .chat-body {
+        padding: 16px;
+    }
+
+    .chat-messages {
+        height: 350px;
+    }
+
+    .message-row {
+        max-width: 94%;
+    }
+
+    .suggestions {
+        padding: 16px;
+    }
+
+    .chat-input-area {
+        padding: 14px;
+    }
+}
+</style>
+
+
+<section class="chatbot-page">
+
+    <div class="chatbot-container">
+
+        <div class="chatbot-heading">
+            <div class="assistant-icon">🌱</div>
+            <h1>Your KrishiSetu Assistant</h1>
+            <p>
+                Your friendly guide to farming, fresh produce,
+                shopping and everything about KrishiSetu.
+            </p>
+        </div>
+
+
+        <div class="chatbot-card">
+
+            <div class="chatbot-header">
+
+                <div class="bot-avatar">🤖</div>
+
+                <div class="bot-info">
+                    <h3>KrishiSetu Assistant</h3>
+                    <p>
+                        <span class="online-dot"></span>
+                        Ready to help you
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="chat-body">
+
+                <div class="chat-date">
+                    Your conversation
+                </div>
+
+                <div class="chat-messages" id="chatBox"
+                     aria-live="polite">
+
+                    <div class="message-row">
+
+                        <div class="message-avatar">🌱</div>
+
+                        <div class="message-content">
+                            <span class="message-name">
+                                KrishiSetu Assistant
+                            </span>
+
+                            <div class="message-bubble">
+                                Hello! 👋 Welcome to KrishiSetu.
+                                I'm here to help you with registration,
+                                farmer accounts, customer profiles,
+                                products and orders.
+
+                                <br><br>
+                                What would you like to know today?
+                            </div>
+
+                            <span class="message-time">Just now</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="suggestions">
+
+                <div class="suggestions-title">
+                    ✨ QUICK QUESTIONS
+                </div>
+
+                <div class="suggestion-list">
+
+                    <button type="button" class="suggestion-btn"
+                        data-question="How do I register?">
+                        How do I register?
+                    </button>
+
+                    <button type="button" class="suggestion-btn"
+                        data-question="How can I buy products?">
+                        How can I buy products?
+                    </button>
+
+                    <button type="button" class="suggestion-btn"
+                        data-question="How can farmers sell crops?">
+                        Farmer information
+                    </button>
+
+                    <button type="button" class="suggestion-btn"
+                        data-question="How can I track my orders?">
+                        Track my orders
+                    </button>
+
+                    <button type="button" class="suggestion-btn"
+                        data-question="How can I contact support?">
+                        Contact support
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="chat-input-area">
+
+                <form class="chat-form" id="chatForm">
+
+                    <input
+                        id="chatInput"
+                        type="text"
+                        placeholder="Type your message here..."
+                        autocomplete="off"
+                        aria-label="Type your message"
+                        required
+                    >
+
+                    <button class="send-btn"
+                        type="submit"
+                        aria-label="Send message">
+                        ➤
+                    </button>
+
+                </form>
+
+                <div class="chat-footer">
+                    KrishiSetu · Connecting farmers and customers 🌿
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+(function () {
+
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatBox = document.getElementById("chatBox");
+
+    function getTime() {
+        return new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function addMessage(message, sender) {
+
+        const row = document.createElement("div");
+        row.className = "message-row";
+
+        if (sender === "user") {
+            row.classList.add("user-row");
+        }
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = sender === "user" ? "👤" : "🌱";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+        const name = document.createElement("span");
+        name.className = "message-name";
+        name.textContent = sender === "user"
+            ? "You"
+            : "KrishiSetu Assistant";
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = message;
+
+        const time = document.createElement("span");
+        time.className = "message-time";
+        time.textContent = getTime();
+
+        content.appendChild(name);
+        content.appendChild(bubble);
+        content.appendChild(time);
+
+        row.appendChild(avatar);
+        row.appendChild(content);
+
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+
+    function getAnswer(question) {
+
+        const q = question.toLowerCase();
+
+        if (
+            q.includes("register") ||
+            q.includes("sign up") ||
+            q.includes("account")
+        ) {
+            return "You can create an account using the Register page. Choose whether you want to register as a Farmer or Customer and fill in the required information.";
+        }
+
+        if (q.includes("farmer")) {
+            return "Farmers can register on KrishiSetu, submit their verification documents and, after approval, add crops with their prices, quantities and product details.";
+        }
+
+        if (
+            q.includes("customer") ||
+            q.includes("buyer")
+        ) {
+            return "Customers can explore the marketplace, view crop details, add products to their cart and place orders directly from approved farmers.";
+        }
+
+        if (
+            q.includes("buy") ||
+            q.includes("purchase") ||
+            q.includes("product")
+        ) {
+            return "Visit the Marketplace to explore available crops. Open a product to see its details, choose the quantity and add it to your cart or use Buy Now if available.";
+        }
+
+        if (
+            q.includes("order") ||
+            q.includes("track")
+        ) {
+            return "You can view your previous purchases and order status from the My Orders section of your customer account.";
+        }
+
+        if (
+            q.includes("payment") ||
+            q.includes("cod") ||
+            q.includes("cash")
+        ) {
+            return "KrishiSetu currently supports Cash on Delivery (COD). You can pay when your order is delivered.";
+        }
+
+        if (
+            q.includes("contact") ||
+            q.includes("phone") ||
+            q.includes("support")
+        ) {
+            return "You can contact the KrishiSetu support team using the contact information on our About Us page.";
+        }
+
+        if (
+            q.includes("id") ||
+            q.includes("krishisetu id")
+        ) {
+            return "Every registered user receives a unique KrishiSetu ID that helps identify their account.";
+        }
+
+        if (
+            q.includes("hello") ||
+            q.includes("hi") ||
+            q.includes("hey")
+        ) {
+            return "Hello! 😊 Welcome to KrishiSetu. Are you looking for help as a farmer or as a customer?";
+        }
+
+        if (
+            q.includes("thank")
+        ) {
+            return "You're most welcome! 🌱 Happy to help. Thank you for being a part of KrishiSetu.";
+        }
+
+        if (
+            q.includes("cart")
+        ) {
+            return "You can add products to your cart from the Marketplace or crop details page. Visit My Cart to review your selected products before checkout.";
+        }
+
+        if (
+            q.includes("profile")
+        ) {
+            return "You can view your buyer profile and account information from the Buyer Profile section of your customer account.";
+        }
+
+        return "Thank you for your question! I can help with registration, farmers, customers, products, carts, orders and payments. For other queries, please visit our About Us page for support information.";
+    }
+
+
+    function sendMessage(message) {
+
+        const question = message.trim();
+
+        if (!question) {
+            return;
+        }
+
+        addMessage(question, "user");
+
+        const answer = getAnswer(question);
+
+        setTimeout(function () {
+            addMessage(answer, "bot");
+        }, 350);
+
+        chatInput.value = "";
+        chatInput.focus();
+    }
+
+
+    chatForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendMessage(chatInput.value);
+    });
+
+
+    document.querySelectorAll(".suggestion-btn")
+        .forEach(function (button) {
+
+            button.addEventListener("click", function () {
+                sendMessage(button.dataset.question);
+            });
+
+        });
+
+})();
+</script>
+
+{% endblock %}

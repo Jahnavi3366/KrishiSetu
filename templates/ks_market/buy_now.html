@@ -1,0 +1,394 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Buy Now | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.direct-checkout {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 18px 60px;
+}
+
+.direct-checkout h1,
+.direct-checkout h2 {
+    color: #245c35;
+}
+
+.direct-checkout h1 {
+    font-size: 30px;
+}
+
+.checkout-subtitle {
+    color: #738073;
+    margin-bottom: 25px;
+}
+
+.direct-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.direct-card {
+    background: white;
+    border: 1px solid #e4eadf;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(35,70,40,.04);
+}
+
+.direct-card h2 {
+    font-size: 20px;
+    margin: 0 0 18px;
+}
+
+.direct-product {
+    display: grid;
+    grid-template-columns: 115px minmax(0,1fr);
+    gap: 18px;
+    align-items: center;
+}
+
+.direct-product img {
+    width: 115px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #f0f4ec;
+}
+
+.direct-product h3 {
+    color: #285e38;
+    margin: 0 0 8px;
+}
+
+.direct-product p {
+    color: #718071;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+.direct-checkout label {
+    display: block;
+    color: #285e38;
+    font-weight: 700;
+    margin: 15px 0 7px;
+}
+
+.direct-checkout input,
+.direct-checkout select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd8c8;
+    border-radius: 8px;
+}
+
+.address-option {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 15px;
+    border: 1px solid #e1e8dc;
+    border-radius: 10px;
+    margin: 12px 0;
+    cursor: pointer;
+}
+
+.address-option:has(input:checked) {
+    border-color: #39804d;
+    background: #f3f8f1;
+}
+
+.address-option input {
+    width: auto;
+    margin-top: 5px;
+    accent-color: #287b43;
+}
+
+.address-option strong {
+    color: #285e38;
+}
+
+.address-option p {
+    color: #718071;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 5px 0 0;
+}
+
+.payment-box {
+    background: #f3f8f1;
+    border: 1px solid #dcebd8;
+    padding: 17px;
+    border-radius: 10px;
+}
+
+.payment-box p {
+    color: #718071;
+    font-size: 13px;
+}
+
+.direct-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 15px 0;
+    color: #69766a;
+    font-size: 14px;
+}
+
+.direct-total {
+    border-top: 1px solid #e5eadf;
+    padding-top: 18px;
+    color: #245c35;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.direct-place-order {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    background: #287b43;
+    color: white;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.direct-place-order:hover {
+    background: #205d35;
+}
+
+.direct-address-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #287b43;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media(max-width:800px) {
+    .direct-layout {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="direct-checkout">
+
+    <h1>Buy Now</h1>
+    <p class="checkout-subtitle">
+        Confirm your selected product and delivery details.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="direct-layout">
+
+            <div>
+
+                <div class="direct-card">
+
+                    <h2>1. Selected Product</h2>
+
+                    <div class="direct-product">
+
+                        {% if crop.image %}
+                            <img src="{{ crop.image.url }}" alt="{{ crop.crop_name }}">
+                        {% endif %}
+
+                        <div>
+                            <h3>{{ crop.crop_name }}</h3>
+                            <p>Category: {{ crop.get_category_display }}</p>
+                            <p>Farmer: {{ crop.farmer.get_full_name|default:crop.farmer.username }}</p>
+                            <p>Location: {{ crop.location }}</p>
+                            <p>Price: ₹{{ crop.price_per_kg }} / kg</p>
+                            <p>Available: {{ crop.quantity }} kg</p>
+                        </div>
+
+                    </div>
+
+                    <label for="quantity">Quantity (kg)</label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        min="0.01"
+                        max="{{ crop.quantity }}"
+                        step="0.01"
+                        value="{{ quantity }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="direct-card">
+
+                    <h2>2. Delivery Address</h2>
+
+                    {% if addresses %}
+
+                        {% for address in addresses %}
+
+                            <label class="address-option">
+
+                                <input
+                                    type="radio"
+                                    name="address_id"
+                                    value="{{ address.id }}"
+                                    {% if default_address.id == address.id %}checked{% endif %}
+                                    required
+                                >
+
+                                <div>
+                                    <strong>
+                                        {{ address.label|title }}
+                                        {% if address.is_default %}(Default){% endif %}
+                                    </strong>
+
+                                    <p>
+                                        {{ address.recipient_name }}<br>
+                                        {{ address.phone }}<br>
+                                        {{ address.address_line }}
+                                        {% if address.landmark %}, {{ address.landmark }}{% endif %}<br>
+                                        {{ address.city }}, {{ address.state }} - {{ address.pincode }}
+                                    </p>
+                                </div>
+
+                            </label>
+
+                        {% endfor %}
+
+                        <a href="{% url 'address_list' %}" class="direct-address-link">
+                            Manage or add addresses
+                        </a>
+
+                    {% else %}
+
+                        <p>No delivery address found.</p>
+
+                        <a href="{% url 'add_address' %}" class="direct-address-link">
+                            Add Delivery Address
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="direct-card">
+
+                    <h2>3. Payment Method</h2>
+
+                    <div class="payment-box">
+                        <strong>Cash on Delivery (COD)</strong>
+                        <p>Pay when your order is delivered.</p>
+                    </div>
+
+                    <input type="hidden" name="payment_method" value="cod">
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="direct-card">
+
+                    <h2>Order Summary</h2>
+
+                    <div class="direct-summary-row">
+                        <span>Product</span>
+                        <strong>{{ crop.crop_name }}</strong>
+                    </div>
+
+                    <div class="direct-summary-row">
+                        <span>Price per kg</span>
+                        <strong>₹{{ crop.price_per_kg }}</strong>
+                    </div>
+
+                    <div class="direct-summary-row">
+                        <span>Quantity</span>
+                        <strong id="summary-quantity">{{ quantity }} kg</strong>
+                    </div>
+
+                    <div class="direct-summary-row">
+                        <span>Delivery</span>
+                        <strong>Free</strong>
+                    </div>
+
+                    <div class="direct-summary-row direct-total">
+                        <span>Total</span>
+                        <span>₹<span id="live-total">{{ total|floatformat:2 }}</span></span>
+                    </div>
+
+                    {% if addresses %}
+
+                        <button type="submit" class="direct-place-order">
+                            Place Your Order
+                        </button>
+
+                    {% else %}
+
+                        <a href="{% url 'add_address' %}" class="direct-place-order" style="text-align:center;text-decoration:none;">
+                            Add Address to Continue
+                        </a>
+
+                    {% endif %}
+
+                    <p style="text-align:center;color:#7a867a;font-size:12px;margin-top:15px;">
+                        Thank you for supporting local farmers 🌱
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const quantityInput = document.getElementById("quantity");
+    const totalDisplay = document.getElementById("live-total");
+    const quantityDisplay = document.getElementById("summary-quantity");
+
+    const pricePerKg = Number("{{ crop.price_per_kg }}");
+
+    function updateSummary() {
+
+        const quantity = Number(quantityInput.value);
+
+        if (Number.isFinite(quantity) && quantity > 0) {
+            totalDisplay.textContent =
+                (quantity * pricePerKg).toFixed(2);
+
+            quantityDisplay.textContent = quantity + " kg";
+        } else {
+            totalDisplay.textContent = "0.00";
+            quantityDisplay.textContent = "0 kg";
+        }
+    }
+
+    quantityInput.addEventListener("input", updateSummary);
+
+    updateSummary();
+
+});
+</script>
+
+{% endblock %}

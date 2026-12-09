@@ -1,0 +1,347 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}KrishiSetu | Marketplace{% endblock %}
+
+{% block content %}
+
+<style>
+.marketplace-section {
+    max-width: 1250px;
+    margin: 55px auto;
+    padding: 25px;
+}
+
+.marketplace-heading {
+    margin-bottom: 30px;
+}
+
+.marketplace-heading h1 {
+    color: #185438;
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+}
+
+.marketplace-heading p {
+    color: #718074;
+}
+
+.crop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.crop-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+    border: 1px solid #edf0e9;
+}
+
+.crop-image, .crop-placeholder {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.crop-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3e9;
+    color: #54745a;
+}
+
+.crop-details {
+    padding: 18px;
+}
+
+.crop-details h3 {
+    color: #185438;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin: 0 0 7px;
+}
+
+.crop-category {
+    color: #788477;
+    font-size: 13px;
+}
+
+.crop-description {
+    color: #59665b;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 42px;
+}
+
+.crop-price {
+    color: #21834b;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.crop-info {
+    color: #566257;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.organic-label {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e8f5e9;
+    color: #24733c;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.crop-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid #edf0e9;
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+.details-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 11px;
+    border: 1px solid #185438;
+    color: #185438;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.details-button:hover {
+    background: #edf5ee;
+}
+
+.purchase-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.purchase-form label {
+    color: #566257;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.purchase-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #d8e2d6;
+    border-radius: 7px;
+}
+
+.purchase-buttons {
+    display: flex;
+    gap: 9px;
+}
+
+.purchase-buttons button {
+    flex: 1;
+    padding: 11px 7px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cart-button {
+    background: #185438;
+    color: white;
+}
+
+.buy-button {
+    background: #e99b28;
+    color: #202b1e;
+}
+
+.empty-marketplace {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+@media(max-width: 900px) {
+    .crop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .crop-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .marketplace-section {
+        padding: 15px;
+    }
+}
+</style>
+
+<section class="marketplace-section">
+
+    <div class="marketplace-heading">
+        <h1>Fresh From Our Farmers</h1>
+        <p>Explore fresh agricultural products directly from verified farmers.</p>
+    </div>
+
+    {% if crops %}
+        <div class="crop-grid">
+
+            {% for crop in crops %}
+                <article class="crop-card">
+
+                    {% if crop.image %}
+                        <img src="{{ crop.image.url }}"
+                             alt="{{ crop.crop_name }}"
+                             class="crop-image">
+                    {% else %}
+                        <div class="crop-placeholder">
+                            No image available
+                        </div>
+                    {% endif %}
+
+                    <div class="crop-details">
+
+                        <h3>{{ crop.crop_name }}</h3>
+
+                        <div class="crop-category">
+                            {{ crop.get_category_display }}
+                        </div>
+
+                        <p class="crop-description">
+                            {{ crop.description|truncatewords:15 }}
+                        </p>
+
+                        <div class="crop-price">
+                            ₹{{ crop.price_per_kg }} / kg
+                        </div>
+
+                        <div class="crop-info">
+                            Available: {{ crop.quantity }} kg<br>
+                            Location: {{ crop.location }}<br>
+                            Farmer: {{ crop.farmer.username }}
+                        </div>
+
+                        {% if crop.is_organic %}
+                            <span class="organic-label">
+                                🌱 Organic Product
+                            </span>
+                        {% endif %}
+
+                        <div class="crop-actions">
+
+                            <a href="{% url 'crop_detail' crop.id %}"
+                               class="details-button">
+                                View Details
+                            </a>
+
+                            {% if user.is_authenticated and user.profile.role == "customer" %}
+
+                                {% if crop.quantity >= 0.5 %}
+
+                                    <form method="post"
+                                          action="{% url 'add_to_cart' crop.id %}"
+                                          class="purchase-form">
+
+                                        {% csrf_token %}
+
+                                        <label>
+                                            Quantity (kg)
+                                            <input type="number"
+                                                   name="quantity"
+                                                   value="0.5"
+                                                   min="0.5"
+                                                   max="{{ crop.quantity }}"
+                                                   step="0.5"
+                                                   required>
+                                        </label>
+
+                                        <div class="purchase-buttons">
+                                            <button type="submit"
+                                                    class="cart-button">
+                                                Add to Cart
+                                            </button>
+
+                                            <button type="button"
+                                                    class="buy-button"
+                                                    onclick="buyCrop(this, '{{ crop.id }}')">
+                                                Buy Now
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                {% else %}
+                                    <p>Currently out of stock.</p>
+                                {% endif %}
+
+                            {% elif user.is_authenticated and user.profile.role == "farmer" %}
+
+                                <p>Farmer accounts cannot purchase products.</p>
+
+                            {% else %}
+
+                                <a href="{% url 'user_login' %}"
+                                   class="details-button">
+                                    Login to Purchase
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="empty-marketplace">
+            <h3>No products available yet</h3>
+            <p>Fresh products added by verified farmers will appear here.</p>
+        </div>
+    {% endif %}
+
+</section>
+
+<script>
+function buyCrop(button, cropId) {
+    const form = button.closest("form");
+    const quantityInput = form.querySelector('input[name="quantity"]');
+
+    const quantity = Number(quantityInput.value);
+    const maximum = Number(quantityInput.max);
+
+    if (
+        !Number.isFinite(quantity) ||
+        quantity < 0.5 ||
+        Math.round(quantity * 2) !== quantity * 2 ||
+        quantity > maximum
+    ) {
+        alert("Enter a valid quantity in increments of 0.5 kg, within available stock.");
+        return;
+    }
+
+    const url = "{% url 'buy_now' 0 %}".replace("/0/", "/" + cropId + "/");
+
+    window.location.href = url + "?quantity=" + encodeURIComponent(quantity);
+}
+</script>
+
+{% endblock %}

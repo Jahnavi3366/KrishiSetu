@@ -1,0 +1,290 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}{{ crop.crop_name }} | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.product-page {
+    background: #f5f7f3;
+    padding: 45px 5%;
+    min-height: 75vh;
+}
+
+.product-card {
+    max-width: 1050px;
+    margin: auto;
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    box-shadow: 0 8px 30px rgba(30,60,35,.07);
+}
+
+.product-image {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 13px;
+    background: #edf2eb;
+}
+
+.product-info h1 {
+    color: #205d3b;
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.product-price {
+    font-size: 27px;
+    font-weight: 800;
+    color: #245e3c;
+    margin: 18px 0;
+}
+
+.product-info p {
+    color: #68766b;
+    line-height: 1.8;
+}
+
+.product-tag {
+    display: inline-block;
+    background: #eaf3eb;
+    color: #286342;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.quantity-label {
+    display: block;
+    color: #245e3c;
+    font-weight: 700;
+    margin: 20px 0 8px;
+}
+
+.quantity-input {
+    width: 130px;
+    padding: 11px;
+    border: 1px solid #ccd8c8;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.purchase-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.product-button {
+    display: inline-block;
+    background: #205d3b;
+    color: white;
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.product-button:hover {
+    background: #16462d;
+    color: white;
+}
+
+.buy-now-button {
+    background: #e99b28;
+    color: #202b1e;
+}
+
+.buy-now-button:hover {
+    background: #d58919;
+    color: #202b1e;
+}
+
+.product-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width:700px) {
+    .product-card {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .product-image {
+        height: 260px;
+    }
+}
+</style>
+
+<div class="product-page">
+    <div class="product-card">
+
+        <div>
+            {% if crop.image %}
+                <img src="{{ crop.image.url }}"
+                     class="product-image"
+                     alt="{{ crop.crop_name }}">
+            {% else %}
+                <div class="product-image"></div>
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+
+            <span class="product-tag">
+                {{ crop.get_category_display }}
+            </span>
+
+            <h1>{{ crop.crop_name }}</h1>
+
+            <div class="product-price">
+                ₹{{ crop.price_per_kg }} / kg
+            </div>
+
+            <p>{{ crop.description }}</p>
+
+            <p><strong>Available quantity:</strong> {{ crop.quantity }} kg</p>
+            <p><strong>Farmer:</strong> {{ crop.farmer.username }}</p>
+            <p><strong>Farm location:</strong> {{ crop.location }}</p>
+            <p><strong>Farming method:</strong> {{ crop.get_farming_method_display }}</p>
+            <p><strong>Quality:</strong> {{ crop.get_quality_grade_display }}</p>
+
+            {% if crop.is_organic %}
+                <span class="product-tag">🌱 Organic Product</span>
+            {% endif %}
+
+            {% if crop.quantity > 0 %}
+
+                {% if request.user.is_authenticated and request.user.profile.role == "customer" %}
+
+                    <label for="purchase-quantity" class="quantity-label">
+                        Select Quantity (kg)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="purchase-quantity"
+                        class="quantity-input"
+                        min="0.5"
+                        max="{{ crop.quantity }}"
+                        step="0.5"
+                        value="1"
+                    >
+
+                    <div class="purchase-buttons">
+
+                        <form method="POST"
+                              action="{% url 'add_to_cart' crop.id %}"
+                              id="add-cart-form">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="quantity"
+                                   id="cart-quantity"
+                                   value="1">
+
+                            <button type="submit" class="product-button">
+                                Add to Cart
+                            </button>
+
+                        </form>
+
+                        <form method="GET"
+                              action="{% url 'buy_now' crop.id %}"
+                              id="buy-now-form">
+
+                            <input type="hidden"
+                                   name="quantity"
+                                   id="buy-quantity"
+                                   value="1">
+
+                            <button type="submit"
+                                    class="product-button buy-now-button">
+                                Buy Now
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% else %}
+
+                    <a href="{% url 'user_login' %}" class="product-button">
+                        Login to Buy
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <p style="color:#b33b2e;font-weight:700;">
+                    Currently Out of Stock
+                </p>
+
+            {% endif %}
+
+            <br><br>
+
+            <a href="{% url 'marketplace' %}" style="color:#286342;">
+                ← Back to Marketplace
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const quantityInput = document.getElementById("purchase-quantity");
+
+    if (!quantityInput) return;
+
+    const cartQuantity = document.getElementById("cart-quantity");
+    const buyQuantity = document.getElementById("buy-quantity");
+
+    function updateQuantity() {
+        const value = quantityInput.value;
+
+        cartQuantity.value = value;
+        buyQuantity.value = value;
+    }
+
+    quantityInput.addEventListener("input", updateQuantity);
+
+    document.getElementById("add-cart-form").addEventListener("submit", function (event) {
+        updateQuantity();
+
+        if (!quantityInput.value ||
+            Number(quantityInput.value) <= 0 ||
+            Number(quantityInput.value) > Number(quantityInput.max)) {
+            event.preventDefault();
+            alert("Please enter a valid quantity within available stock.");
+        }
+    });
+
+    document.getElementById("buy-now-form").addEventListener("submit", function (event) {
+        updateQuantity();
+
+        if (!quantityInput.value ||
+            Number(quantityInput.value) <= 0 ||
+            Number(quantityInput.value) > Number(quantityInput.max)) {
+            event.preventDefault();
+            alert("Please enter a valid quantity within available stock.");
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,363 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Order Details | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.order-detail-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 35px 18px 60px;
+}
+
+.order-detail-page h1,
+.order-detail-page h2 {
+    color: #245c35;
+}
+
+.detail-card {
+    background: white;
+    border: 1px solid #e3eadd;
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(30,60,35,.04);
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.detail-header p,
+.detail-card p {
+    color: #69766a;
+    line-height: 1.7;
+}
+
+.status-label {
+    display: inline-block;
+    background: #e5f3e5;
+    color: #24633a;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-cancelled {
+    background: #fde9e6;
+    color: #a52e24;
+}
+
+.detail-product {
+    display: grid;
+    grid-template-columns: 130px minmax(0,1fr) 140px;
+    gap: 20px;
+    align-items: start;
+    padding: 20px 0;
+    border-bottom: 1px solid #edf0e9;
+}
+
+.detail-product:last-child {
+    border-bottom: none;
+}
+
+.detail-product img {
+    width: 130px;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #f0f4ec;
+}
+
+.detail-product h3 {
+    color: #285e38;
+    margin-top: 0;
+}
+
+.detail-product p {
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+.detail-subtotal {
+    text-align: right;
+    color: #245c35;
+    font-weight: 700;
+}
+
+.detail-total {
+    border-top: 1px solid #e4eadf;
+    padding-top: 17px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 21px;
+    font-weight: 800;
+    color: #245c35;
+}
+
+.policy-card {
+    background: #fffaf0;
+    border: 1px solid #ead9ae;
+    border-left: 5px solid #c28a28;
+}
+
+.policy-card h2 {
+    color: #805719;
+}
+
+.policy-card p {
+    color: #66583e;
+}
+
+.policy-note {
+    font-weight: 700;
+    color: #805719 !important;
+}
+
+.cancel-button {
+    background: #a52e24;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.cancel-button:hover {
+    background: #84231c;
+}
+
+.cancel-info {
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.cancel-expired {
+    color: #a52e24 !important;
+    font-weight: 700;
+}
+
+.back-orders {
+    display: inline-block;
+    color: #287b43;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 20px;
+}
+
+@media(max-width:650px) {
+    .detail-product {
+        grid-template-columns: 85px minmax(0,1fr);
+        gap: 12px;
+    }
+
+    .detail-product img {
+        width: 85px;
+        height: 85px;
+    }
+
+    .detail-subtotal {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+</style>
+
+<div class="order-detail-page">
+
+    <a href="{% url 'my_orders' %}" class="back-orders">
+        ← Back to My Orders
+    </a>
+
+    <div class="detail-card">
+
+        <div class="detail-header">
+
+            <div>
+                <h1>Order Details</h1>
+                <p>Order Number: {{ order.order_number }}</p>
+                <p>Placed on: {{ order.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+
+            <div>
+                <span class="status-label {% if order.status == 'cancelled' %}status-cancelled{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+
+                {% if can_cancel %}
+                    <form method="POST"
+                          action="{% url 'cancel_order' order.id %}"
+                          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="cancel-button">
+                            Cancel Order
+                        </button>
+
+                    </form>
+
+                    <p class="cancel-info">
+                        Cancellation available within
+                        {{ cancellation_minutes }} minutes of placing the order.
+                    </p>
+
+                {% elif order.status == "placed" %}
+
+                    <p class="cancel-expired">
+                        The cancellation period has expired.
+                    </p>
+
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h2>Products Ordered</h2>
+
+        {% for item in order.items.all %}
+
+            <div class="detail-product">
+
+                <div>
+                    {% if item.crop_image %}
+                        <img src="{{ item.crop_image }}" alt="{{ item.crop_name }}">
+                    {% elif item.crop and item.crop.image %}
+                        <img src="{{ item.crop.image.url }}" alt="{{ item.crop_name }}">
+                    {% endif %}
+                </div>
+
+                <div>
+
+                    <h3>{{ item.crop_name }}</h3>
+
+                    {% if item.crop_variety %}
+                        <p><strong>Variety:</strong> {{ item.crop_variety }}</p>
+                    {% elif item.crop %}
+                        <p><strong>Variety:</strong> {{ item.crop.variety }}</p>
+                    {% endif %}
+
+                    {% if item.crop_category %}
+                        <p><strong>Category:</strong> {{ item.crop_category }}</p>
+                    {% elif item.crop %}
+                        <p><strong>Category:</strong> {{ item.crop.get_category_display }}</p>
+                    {% endif %}
+
+                    {% if item.crop_description %}
+                        <p><strong>Description:</strong> {{ item.crop_description }}</p>
+                    {% endif %}
+
+                    {% if item.farming_method %}
+                        <p><strong>Farming:</strong> {{ item.farming_method }}</p>
+                    {% elif item.crop %}
+                        <p><strong>Farming:</strong> {{ item.crop.get_farming_method_display }}</p>
+                    {% endif %}
+
+                    {% if item.quality_grade %}
+                        <p><strong>Quality:</strong> {{ item.quality_grade }}</p>
+                    {% elif item.crop %}
+                        <p><strong>Quality:</strong> {{ item.crop.get_quality_grade_display }}</p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Farmer:</strong>
+                        {{ item.farmer_name|default:item.farmer.username }}
+                    </p>
+
+                    {% if item.farmer_location %}
+                        <p><strong>Farmer location:</strong> {{ item.farmer_location }}</p>
+                    {% endif %}
+
+                    <p><strong>Quantity:</strong> {{ item.quantity }} kg</p>
+                    <p><strong>Price:</strong> ₹{{ item.price_per_kg }} / kg</p>
+
+                </div>
+
+                <div class="detail-subtotal">
+                    Subtotal<br>
+                    ₹{{ item.subtotal|floatformat:2 }}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>No product details are available for this order.</p>
+
+        {% endfor %}
+
+        <div class="detail-total">
+            <span>Order Total</span>
+            <span>₹{{ order.total_amount|floatformat:2 }}</span>
+        </div>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h2>Delivery Information</h2>
+
+        <p><strong>Recipient:</strong> {{ order.delivery_recipient_name }}</p>
+        <p><strong>Phone:</strong> {{ order.delivery_phone }}</p>
+        <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+
+    </div>
+
+    <div class="detail-card">
+
+        <h2>Payment Information</h2>
+
+        <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+        <p><strong>Payment Status:</strong> {{ order.payment_status|title }}</p>
+        <p><strong>Order Status:</strong> {{ order.get_status_display }}</p>
+
+    </div>
+
+    <div class="detail-card policy-card">
+
+        <h2>Cancellation and Return Policy</h2>
+
+        <p>
+            <strong>Normal Orders:</strong>
+            Orders containing 3 kg or less can be cancelled within
+            30 minutes of placing the order.
+        </p>
+
+        <p>
+            <strong>Large Orders:</strong>
+            Orders containing more than 10 kg can be cancelled within
+            1 hour of placing the order.
+        </p>
+
+        <p>
+            Once the applicable cancellation period has passed,
+            the order cannot be cancelled.
+        </p>
+
+        <p>
+            <strong>Returns:</strong>
+            KrishiSetu does not accept returns.
+        </p>
+
+        <p class="policy-note">
+            Please check your order details carefully before placing an order.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,343 @@
+
+{% extends "ks_market/base.html" %}
+{% load static %}
+
+{% block title %}My Products | KrishiSetu{% endblock %}
+
+{% block extra_css %}
+<style>
+.products-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.products-header h1 {
+    color: #173f2b;
+    font-size: 29px;
+    margin-bottom: 7px;
+}
+
+.products-header p {
+    color: #718075;
+    font-size: 14px;
+}
+
+.add-product-btn {
+    background: #245637;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.add-product-btn:hover {
+    background: #173f2b;
+}
+
+.product-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    border: 1px solid #e7eee5;
+}
+
+.stat-card span {
+    display: block;
+    color: #718075;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    color: #245637;
+}
+
+.products-section {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.products-section h2 {
+    font-size: 20px;
+    color: #173f2b;
+    margin-bottom: 20px;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.product-card {
+    border: 1px solid #e5ece3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    transition: 0.2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 20px rgba(0,0,0,0.08);
+}
+
+.product-image {
+    height: 175px;
+    background: #edf3e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-image {
+    color: #829582;
+    font-size: 14px;
+}
+
+.product-info {
+    padding: 17px;
+}
+
+.product-info h3 {
+    color: #173f2b;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.product-category {
+    color: #718075;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.product-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf1eb;
+    font-size: 13px;
+}
+
+.product-detail span:first-child {
+    color: #718075;
+}
+
+.product-detail span:last-child {
+    color: #263b2b;
+    font-weight: bold;
+    text-align: right;
+}
+
+.product-price {
+    color: #245637;
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 14px;
+}
+
+.product-price small {
+    font-size: 12px;
+    color: #718075;
+    font-weight: normal;
+}
+
+.stock-status {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.stock-available {
+    background: #e5f5e7;
+    color: #28713b;
+}
+
+.stock-empty {
+    background: #fdeaea;
+    color: #a52d2d;
+}
+
+.empty-products {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.empty-products .empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.empty-products h3 {
+    color: #173f2b;
+    margin-bottom: 10px;
+}
+
+.empty-products p {
+    color: #718075;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+@media(max-width: 600px) {
+    .products-header h1 {
+        font-size: 24px;
+    }
+
+    .product-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .products-section {
+        padding: 15px;
+    }
+
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="products-page">
+
+    <div class="products-header">
+        <div>
+            <h1>My Products 🌾</h1>
+            <p>Manage and view all the crops you have added to KrishiSetu.</p>
+        </div>
+
+        <a href="{% url 'add_crop' %}" class="add-product-btn">
+            + Add New Product
+        </a>
+    </div>
+
+    <div class="product-stats">
+        <div class="stat-card">
+            <span>Total Products Added</span>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Products With Stock</span>
+            <h2>{{ available_products }}</h2>
+        </div>
+    </div>
+
+    <section class="products-section">
+        <h2>Your Uploaded Products</h2>
+
+        {% if products %}
+            <div class="products-grid">
+
+                {% for product in products %}
+                    <article class="product-card">
+
+                        <div class="product-image">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}"
+                                     alt="{{ product.crop_name }}">
+                            {% else %}
+                                <span class="no-image">No product image</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="product-info">
+
+                            <h3>{{ product.crop_name }}</h3>
+
+                            <p class="product-category">
+                                {{ product.get_category_display }}
+                                {% if product.variety %}
+                                    · {{ product.variety }}
+                                {% endif %}
+                            </p>
+
+                            <div class="product-detail">
+                                <span>Available quantity</span>
+                                <span>{{ product.quantity }} kg</span>
+                            </div>
+
+                            <div class="product-detail">
+                                <span>Farming method</span>
+                                <span>{{ product.get_farming_method_display }}</span>
+                            </div>
+
+                            <div class="product-detail">
+                                <span>Quality</span>
+                                <span>{{ product.get_quality_grade_display }}</span>
+                            </div>
+
+                            <div class="product-price">
+                                ₹{{ product.price_per_kg }}
+                                <small>/ kg</small>
+                            </div>
+
+                            {% if product.quantity > 0 %}
+                                <span class="stock-status stock-available">
+                                    In Stock
+                                </span>
+                            {% else %}
+                                <span class="stock-status stock-empty">
+                                    Out of Stock
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </article>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-products">
+                <div class="empty-icon">🌱</div>
+                <h3>You haven't added any products yet</h3>
+                <p>Your uploaded crops will appear here.</p>
+
+                <a href="{% url 'add_crop' %}" class="add-product-btn">
+                    Add Your First Product
+                </a>
+            </div>
+
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,406 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Checkout | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.checkout-page{max-width:1150px;margin:auto;padding:30px 18px 60px}
+.checkout-heading h1{color:#245c35;font-size:30px;margin-bottom:8px}
+.checkout-heading p{color:#738073}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:25px;align-items:start}
+.checkout-card{background:white;border:1px solid #e4eadf;border-radius:14px;padding:24px;margin:20px 0;box-shadow:0 4px 15px rgba(35,70,40,.04)}
+.checkout-card h2{color:#245c35;font-size:20px;margin:0 0 18px}
+.checkout-product{display:grid;grid-template-columns:85px minmax(0,1fr) auto;gap:15px;align-items:center;padding:14px 0;border-bottom:1px solid #edf0e9}
+.checkout-product img{width:85px;height:85px;object-fit:cover;border-radius:9px}
+.checkout-product h3{color:#285e38;font-size:16px;margin:0 0 7px}
+.checkout-product p{color:#748074;font-size:13px;margin:4px 0}
+.checkout-price{color:#245c35;font-weight:700;white-space:nowrap}
+.address-option{display:flex;gap:12px;border:1px solid #e1e8dc;border-radius:10px;padding:15px;margin-bottom:12px;cursor:pointer}
+.address-option:has(input:checked){border-color:#39804d;background:#f3f8f1}
+.address-option input{margin-top:5px;accent-color:#287b43}
+.address-option strong{color:#285e38}
+.address-option p{color:#68766b;font-size:13px;line-height:1.6;margin:5px 0 0}
+.add-address{display:inline-block;color:#287b43;font-weight:700;border:0;background:none;cursor:pointer;padding:10px 0;font-size:15px}
+.address-form{display:none;background:#f7faf6;border:1px solid #dce8d9;border-radius:12px;padding:20px;margin-top:15px}
+.address-form.show{display:block}
+.address-form h3{color:#245c35;margin-top:0}
+.address-form p{margin-bottom:13px}
+.address-form label{display:block;color:#526653;font-size:13px;font-weight:600;margin-bottom:5px}
+.address-form input,.address-form select,.address-form textarea{width:100%;padding:11px;border:1px solid #d9e2d5;border-radius:7px;box-sizing:border-box;background:white}
+.address-form input[type=hidden]{display:none}
+.map-search{width:100%;padding:12px;border:1px solid #cbdac7;border-radius:8px;margin:10px 0;box-sizing:border-box}
+#addressMap{width:100%;height:350px;border-radius:10px;margin:12px 0;background:#e9eee7;overflow:hidden}
+.map-help{font-size:13px;color:#657565;line-height:1.5}
+.map-status{font-size:13px;color:#287b43;font-weight:600;margin:8px 0}
+.save-address-button,.place-order-button{width:100%;border:0;border-radius:9px;background:#287b43;color:white;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:15px}
+.save-address-button:hover,.place-order-button:hover{background:#205d35}
+.cancel-button{width:100%;background:#e9eee7;color:#405a43;border:0;padding:12px;border-radius:8px;cursor:pointer;margin-top:8px}
+.payment-method{background:#f3f8f1;border:1px solid #dcebd8;border-radius:10px;padding:17px}
+.payment-method strong{color:#245c35}
+.payment-method p{color:#6b786b;font-size:13px;margin-bottom:0}
+.summary-row{display:flex;justify-content:space-between;gap:12px;color:#69766a;margin:15px 0;font-size:14px}
+.summary-total{border-top:1px solid #e5eadf;padding-top:17px;font-size:20px;font-weight:800;color:#245c35}
+.secure-note{color:#7a867a;text-align:center;font-size:12px;margin-top:13px}
+@media(max-width:800px){.checkout-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.checkout-card{padding:17px}.checkout-product{grid-template-columns:65px minmax(0,1fr)}.checkout-product img{width:65px;height:65px}.checkout-price{grid-column:2}#addressMap{height:280px}}
+</style>
+
+<div class="checkout-page">
+    <div class="checkout-heading">
+        <h1>Checkout</h1>
+        <p>Review your products and select your delivery address.</p>
+    </div>
+
+    <div class="checkout-layout">
+        <div>
+            <div class="checkout-card">
+                <h2>1. Your Products</h2>
+
+                {% for row in cart_rows %}
+                {% with item=row.item crop=row.item.crop %}
+                <div class="checkout-product">
+                    {% if crop.image %}
+                    <img src="{{ crop.image.url }}" alt="{{ crop.crop_name }}">
+                    {% endif %}
+
+                    <div>
+                        <h3>{{ crop.crop_name }}</h3>
+                        <p>Farmer: {{ crop.farmer.username }}</p>
+                        <p>Quantity: {{ item.quantity }} kg</p>
+                        <p>Price: ₹{{ crop.price_per_kg }} / kg</p>
+                    </div>
+
+                    <div class="checkout-price">
+                        ₹{{ row.subtotal|floatformat:2 }}
+                    </div>
+                </div>
+                {% endwith %}
+                {% empty %}
+                <p>Your cart is empty.</p>
+                {% endfor %}
+            </div>
+
+            <div class="checkout-card">
+                <h2>2. Delivery Address</h2>
+
+                {% for address in addresses %}
+                <label class="address-option">
+                    <input type="radio"
+                           name="address_id"
+                           value="{{ address.id }}"
+                           form="checkoutForm"
+                           {% if default_address.id == address.id %}checked{% endif %}
+                           required>
+                    <div>
+                        <strong>{{ address.label|title }}
+                            {% if address.is_default %}(Default){% endif %}
+                        </strong>
+                        <p>
+                            {{ address.recipient_name }}<br>
+                            {{ address.phone }}<br>
+                            {{ address.full_address }}
+                        </p>
+                    </div>
+                </label>
+                {% empty %}
+                <p>No saved delivery address yet.</p>
+                {% endfor %}
+
+                <button type="button" class="add-address" onclick="toggleAddressForm()">
+                    + Add New Delivery Address
+                </button>
+
+                <div class="address-form {% if not addresses %}show{% endif %}" id="addressForm">
+                    <h3>Add Delivery Address</h3>
+
+                    <form method="POST" action="{% url 'add_address' %}" id="newAddressForm">
+                        {% csrf_token %}
+                        {{ address_form.non_field_errors }}
+
+                        {% for field in address_form %}
+                        <p>
+                            {% if field.name == "latitude" or field.name == "longitude" %}
+                                {{ field }}
+                            {% else %}
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            {% endif %}
+                        </p>
+                        {% endfor %}
+
+                        <h3 style="margin-top:24px">Optional: Choose Location on Google Maps</h3>
+                        <p class="map-help">
+                            You can enter your address manually above. Selecting a location on the map is optional.
+                        </p>
+
+                        <input type="text" id="mapSearch" class="map-search"
+                               placeholder="Optional: Search your delivery address..."
+                               autocomplete="off">
+
+                        <div id="addressMap"></div>
+                        <p id="mapStatus" class="map-status">
+                            Map is optional. You can save your address without it.
+                        </p>
+
+                        <button type="submit" class="save-address-button">
+                            Save Delivery Address
+                        </button>
+
+                        <button type="button" class="cancel-button" onclick="toggleAddressForm()">
+                            Cancel
+                        </button>
+                    </form>
+                </div>
+
+                {% if addresses %}
+                <a href="{% url 'address_list' %}" class="add-address">
+                    Manage Saved Addresses
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="checkout-card">
+                <h2>3. Payment Method</h2>
+                <div class="payment-method">
+                    <strong>Cash on Delivery (COD)</strong>
+                    <p>Pay when your products are delivered.</p>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="checkout-card">
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Products</span>
+                    <strong>{{ cart_rows|length }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong>₹{{ total|floatformat:2 }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery Charges</span>
+                    <strong>Free</strong>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span>₹{{ total|floatformat:2 }}</span>
+                </div>
+
+                {% if addresses %}
+                <form method="POST" action="{% url 'checkout' %}" id="checkoutForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="payment_method" value="cod">
+                    <button type="submit" class="place-order-button">
+                        Place Your Order
+                    </button>
+                </form>
+                {% else %}
+                <p style="color:#9a6032;font-size:13px">
+                    Add a delivery address before placing your order.
+                </p>
+                {% endif %}
+
+                <p class="secure-note">Thank you for supporting local farmers 🌱</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    let addressMap = null;
+    let addressMarker = null;
+    let addressGeocoder = null;
+    let autocomplete = null;
+    let mapsReady = false;
+
+    function setStatus(message) {
+        const status = document.getElementById("mapStatus");
+        if (status) status.textContent = message;
+    }
+
+    window.googleMapsLoaded = function () {
+        mapsReady = true;
+        setStatus("Google Maps loaded. Preparing optional map...");
+
+        const panel = document.getElementById("addressForm");
+        if (panel && panel.classList.contains("show")) {
+            setTimeout(initializeAddressMap, 300);
+        }
+    };
+
+    window.gm_authFailure = function () {
+        setStatus("Google Maps could not load. You can still save your address manually.");
+    };
+
+    window.toggleAddressForm = function () {
+        const panel = document.getElementById("addressForm");
+        panel.classList.toggle("show");
+
+        if (panel.classList.contains("show") && mapsReady) {
+            setTimeout(initializeAddressMap, 300);
+        }
+    };
+
+    function initializeAddressMap() {
+        const mapElement = document.getElementById("addressMap");
+
+        if (!mapElement || !mapsReady || !window.google || !google.maps) {
+            setStatus("Map unavailable. Manual address entry is still available.");
+            return;
+        }
+
+        if (addressMap) {
+            google.maps.event.trigger(addressMap, "resize");
+            return;
+        }
+
+        addressMap = new google.maps.Map(mapElement, {
+            center: {lat: 20.5937, lng: 78.9629},
+            zoom: 5,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true
+        });
+
+        addressGeocoder = new google.maps.Geocoder();
+
+        addressMarker = new google.maps.Marker({
+            map: addressMap,
+            draggable: true
+        });
+
+        const searchInput = document.getElementById("mapSearch");
+
+        if (google.maps.places && google.maps.places.Autocomplete) {
+            autocomplete = new google.maps.places.Autocomplete(searchInput, {
+                fields: ["geometry", "formatted_address", "address_components"],
+                componentRestrictions: {country: "in"}
+            });
+
+            autocomplete.addListener("place_changed", function () {
+                const place = autocomplete.getPlace();
+
+                if (!place.geometry || !place.geometry.location) {
+                    setStatus("No location selected. You can enter the address manually.");
+                    return;
+                }
+
+                const location = place.geometry.location;
+                addressMap.setCenter(location);
+                addressMap.setZoom(17);
+                addressMarker.setPosition(location);
+
+                const addressLine = document.getElementById("id_address_line");
+                if (addressLine) addressLine.value = place.formatted_address || "";
+
+                fillAddressFields(place.address_components || []);
+                saveCoordinates(location.lat(), location.lng());
+            });
+        }
+
+        addressMap.addListener("click", function (event) {
+            addressMarker.setPosition(event.latLng);
+            reverseGeocode(event.latLng);
+        });
+
+        addressMarker.addListener("dragend", function () {
+            reverseGeocode(addressMarker.getPosition());
+        });
+
+        setTimeout(function () {
+            google.maps.event.trigger(addressMap, "resize");
+        }, 300);
+
+        setStatus("Optional map ready. You may select a pin or ignore the map.");
+    }
+
+    function saveCoordinates(lat, lng) {
+        const latitude = document.getElementById("id_latitude");
+        const longitude = document.getElementById("id_longitude");
+
+        if (latitude) latitude.value = lat;
+        if (longitude) longitude.value = lng;
+
+        setStatus("Optional delivery location selected.");
+    }
+
+    function reverseGeocode(location) {
+        addressGeocoder.geocode({location: location}, function (results, status) {
+            if (status === "OK" && results[0]) {
+                document.getElementById("mapSearch").value = results[0].formatted_address;
+
+                const addressLine = document.getElementById("id_address_line");
+                if (addressLine) addressLine.value = results[0].formatted_address;
+
+                fillAddressFields(results[0].address_components || []);
+                saveCoordinates(location.lat(), location.lng());
+            } else {
+                setStatus("Could not identify this location. You can enter the address manually.");
+            }
+        });
+    }
+
+    function fillAddressFields(components) {
+        let city = "";
+        let state = "";
+        let pincode = "";
+
+        components.forEach(function (component) {
+            const types = component.types;
+
+            if (
+                types.includes("locality") ||
+                types.includes("postal_town") ||
+                types.includes("administrative_area_level_2")
+            ) {
+                if (!city) city = component.long_name;
+            }
+
+            if (types.includes("administrative_area_level_1")) {
+                state = component.long_name;
+            }
+
+            if (types.includes("postal_code")) {
+                pincode = component.long_name;
+            }
+        });
+
+        if (city && document.getElementById("id_city")) {
+            document.getElementById("id_city").value = city;
+        }
+        if (state && document.getElementById("id_state")) {
+            document.getElementById("id_state").value = state;
+        }
+        if (pincode && document.getElementById("id_pincode")) {
+            document.getElementById("id_pincode").value = pincode;
+        }
+    }
+
+    window.addEventListener("load", function () {
+        if (mapsReady) {
+            const panel = document.getElementById("addressForm");
+            if (panel && panel.classList.contains("show")) {
+                initializeAddressMap();
+            }
+        }
+    });
+})();
+</script>
+
+{% if google_maps_api_key %}
+<script async
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=googleMapsLoaded">
+</script>
+{% endif %}
+
+{% endblock %}

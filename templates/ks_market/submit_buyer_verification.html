@@ -1,0 +1,87 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block content %}
+<style>
+.verification-page {
+    min-height: 75vh;
+    background: #f5f7f3;
+    padding: 45px 18px;
+}
+.verification-card {
+    max-width: 680px;
+    margin: auto;
+    background: white;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.06);
+}
+.verification-card h2 {
+    color: #245b38;
+    margin-bottom: 10px;
+}
+.verification-card p {
+    color: #657267;
+    line-height: 1.6;
+}
+.verification-card form p {
+    margin: 18px 0;
+}
+.verification-card input,
+.verification-card select,
+.verification-card textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d8e0d8;
+    border-radius: 8px;
+    margin-top: 7px;
+    box-sizing: border-box;
+}
+.verification-card button {
+    background: #28633e;
+    color: white;
+    padding: 13px 22px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.policy-note {
+    background: #f0f6ef;
+    padding: 14px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+.errorlist {
+    color: #b42318;
+}
+</style>
+
+<div class="verification-page">
+    <div class="verification-card">
+        <h2>Request Additional Crop Quantity</h2>
+
+        <p>
+            The normal household limit is 3 kg per crop per week
+            for vegetables and leafy vegetables.
+            If you need more, submit supporting proof for admin approval.
+        </p>
+
+        <div class="policy-note">
+            <strong>Important:</strong>
+            Your requested quantity is the total quantity you want
+            to be allowed to purchase during the selected period.
+            Extra quantity is not available until the administrator approves it.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit">
+                Submit Proof for Approval
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

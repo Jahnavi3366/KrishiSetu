@@ -1,0 +1,449 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}My Cart | KrishiSetu{% endblock %}
+
+{% block extra_css %}
+<style>
+.cart-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 15px 0 45px;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading small {
+    color: #78924d;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.page-heading h1 {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    color: #214b2d;
+    margin: 9px 0;
+}
+
+.page-heading p {
+    color: #718071;
+    font-size: 14px;
+}
+
+.empty-card {
+    background: white;
+    border-radius: 20px;
+    padding: 55px 25px;
+    text-align: center;
+    max-width: 780px;
+    margin: 35px auto;
+    box-shadow: 0 12px 40px rgba(39,76,43,.08);
+    border: 1px solid #e8eee3;
+}
+
+.basket-art {
+    width: 125px;
+    height: 115px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f6e9;
+    border-radius: 45%;
+    font-size: 65px;
+}
+
+.empty-card h2 {
+    font-family: Georgia, serif;
+    color: #214b2d;
+    font-size: 27px;
+    margin-bottom: 13px;
+}
+
+.empty-card p {
+    color: #758174;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 470px;
+    margin: 0 auto 25px;
+}
+
+.browse-button {
+    display: inline-block;
+    background: #2f693b;
+    color: white;
+    text-decoration: none;
+    padding: 14px 27px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.browse-button:hover {
+    background: #214b2d;
+}
+
+.empty-benefits {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 28px;
+    color: #647461;
+    font-size: 13px;
+}
+
+.cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 25px;
+    align-items: start;
+}
+
+.cart-list,
+.summary {
+    background: white;
+    border: 1px solid #e7ede3;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 5px 22px rgba(39,76,43,.04);
+}
+
+.cart-item {
+    display: flex;
+    gap: 18px;
+    padding: 18px 0;
+    border-bottom: 1px solid #edf0e9;
+}
+
+.cart-item:first-child {
+    padding-top: 0;
+}
+
+.cart-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.crop-image {
+    width: 115px;
+    height: 105px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #f1f5ed;
+    flex-shrink: 0;
+}
+
+.crop-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+}
+
+.crop-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.crop-info h3 {
+    color: #294d32;
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.crop-info p {
+    color: #788477;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.crop-price {
+    color: #2d693b !important;
+    font-weight: 700;
+    font-size: 16px !important;
+}
+
+.quantity-form {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.quantity-form label {
+    color: #315b3c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.quantity-form input {
+    width: 95px;
+    padding: 9px;
+    border: 1px solid #d9e3d4;
+    border-radius: 7px;
+}
+
+.small-button {
+    border: 0;
+    background: #eaf2e5;
+    color: #315b3c;
+    padding: 9px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.remove-button {
+    background: #fff0ed;
+    color: #b34e40;
+}
+
+.summary h2 {
+    color: #294d32;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0;
+    color: #6d796b;
+    font-size: 14px;
+}
+
+.summary-total {
+    border-top: 1px solid #e8eee3;
+    padding-top: 17px;
+    margin-top: 18px;
+    color: #244d2e;
+    font-weight: 800;
+    font-size: 19px;
+}
+
+.checkout-button {
+    display: block;
+    text-align: center;
+    background: #2f693b;
+    color: white;
+    padding: 14px;
+    text-decoration: none;
+    border-radius: 9px;
+    font-weight: 700;
+    margin-top: 22px;
+}
+
+.checkout-button:hover {
+    background: #214b2d;
+}
+
+.continue-link {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #47764b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media(max-width: 800px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 520px) {
+    .page-heading h1 {
+        font-size: 29px;
+    }
+
+    .empty-card {
+        padding: 40px 17px;
+    }
+
+    .empty-card h2 {
+        font-size: 23px;
+    }
+
+    .cart-item {
+        flex-direction: column;
+    }
+
+    .crop-image {
+        width: 100%;
+        height: 170px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="cart-page">
+
+    <div class="page-heading">
+        <small>YOUR SHOPPING BASKET</small>
+        <h1>My Cart</h1>
+        <p>Fresh choices from our farmers, collected in one place.</p>
+    </div>
+
+    {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <section class="cart-list">
+
+                {% for item in cart_items %}
+
+                    <article class="cart-item">
+
+                        {% if item.crop.image %}
+                            <img
+                                class="crop-image"
+                                src="{{ item.crop.image.url }}"
+                                alt="{{ item.crop.crop_name }}"
+                            >
+                        {% else %}
+                            <div class="crop-image crop-placeholder">
+                                🌿
+                            </div>
+                        {% endif %}
+
+                        <div class="crop-info">
+
+                            <h3>{{ item.crop.crop_name }}</h3>
+
+                            <p>{{ item.crop.location }}</p>
+
+                            <p class="crop-price">
+                                ₹{{ item.crop.price_per_kg }} / kg
+                            </p>
+
+                            <p>
+                                Subtotal: ₹{{ item.total_price|floatformat:2 }}
+                            </p>
+
+                            <form
+                                class="quantity-form"
+                                method="POST"
+                                action="{% url 'update_cart_item' item.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <label for="quantity-{{ item.id }}">
+                                    Quantity (kg)
+                                </label>
+
+                                <input
+                                    id="quantity-{{ item.id }}"
+                                    type="number"
+                                    name="quantity"
+                                    min="0.5"
+                                    max="{{ item.crop.quantity }}"
+                                    step="0.5"
+                                    value="{{ item.quantity }}"
+                                    required
+                                >
+
+                                <button class="small-button" type="submit">
+                                    Update
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{% url 'remove_from_cart' item.id %}"
+                                style="margin-top:9px;"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    class="small-button remove-button"
+                                    type="submit"
+                                >
+                                    Remove item
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+            <aside class="summary">
+
+                <h2>Order Summary</h2>
+
+                <div class="summary-line">
+                    <span>Items</span>
+                    <span>{{ cart_items|length }}</span>
+                </div>
+
+                <div class="summary-line summary-total">
+                    <span>Total</span>
+                    <span>₹{{ total_amount|floatformat:2 }}</span>
+                </div>
+
+                <a
+                    class="checkout-button"
+                    href="{% url 'checkout' %}"
+                >
+                    Continue to Checkout
+                </a>
+
+                <a
+                    class="continue-link"
+                    href="{% url 'marketplace' %}"
+                >
+                    ← Continue shopping
+                </a>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <section class="empty-card">
+
+            <div class="basket-art">🧺</div>
+
+            <h2>Your cart is waiting for something fresh!</h2>
+
+            <p>
+                You haven't added anything yet.
+                Explore fresh fruits, vegetables and grains directly
+                from our verified farmers and fill your basket with goodness.
+            </p>
+
+            <a
+                class="browse-button"
+                href="{% url 'marketplace' %}"
+            >
+                Browse Fresh Crops →
+            </a>
+
+            <div class="empty-benefits">
+                <span>🌱 Farmer-direct produce</span>
+                <span>🥬 Fresh selections</span>
+                <span>🚚 Convenient delivery</span>
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

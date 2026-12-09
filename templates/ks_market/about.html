@@ -1,0 +1,439 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}About Us | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.about-page {
+    background: #f7f8f1;
+    color: #243b2c;
+    overflow: hidden;
+    padding-bottom: 60px;
+}
+
+.about-hero {
+    position: relative;
+    min-height: 390px;
+    display: flex;
+    align-items: center;
+    padding: 75px 8%;
+    background: linear-gradient(120deg, #123c29, #286a43, #568b55);
+    color: white;
+    border-radius: 0 0 35px 35px;
+    overflow: hidden;
+}
+
+.about-hero::before,
+.about-hero::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+}
+
+.about-hero::before {
+    width: 360px;
+    height: 360px;
+    right: 5%;
+    top: -130px;
+}
+
+.about-hero::after {
+    width: 260px;
+    height: 260px;
+    right: 15%;
+    bottom: -160px;
+}
+
+.about-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+}
+
+.about-eyebrow {
+    display: inline-block;
+    color: #e3f1bd;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.about-hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 5vw, 65px);
+    line-height: 1.12;
+    margin: 0 0 20px;
+    color: white;
+}
+
+.about-hero p {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #e5eee5;
+    max-width: 620px;
+    margin: 0;
+}
+
+.about-container {
+    max-width: 1160px;
+    margin: auto;
+    padding: 0 25px;
+}
+
+.about-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 55px;
+    align-items: center;
+    padding: 85px 0;
+}
+
+.about-intro h2,
+.about-heading {
+    font-family: Georgia, serif;
+    color: #19452e;
+    font-size: 36px;
+    margin: 0 0 20px;
+}
+
+.about-intro p {
+    color: #647368;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.about-visual {
+    min-height: 300px;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #e4efd8, #c8dfb9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.about-visual-symbol {
+    font-size: 115px;
+    filter: drop-shadow(0 12px 12px rgba(30,70,35,.15));
+}
+
+.about-visual-label {
+    position: absolute;
+    bottom: 22px;
+    background: white;
+    padding: 12px 22px;
+    border-radius: 30px;
+    color: #28583a;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(30,70,35,.1);
+}
+
+.about-pillars {
+    padding: 65px 0;
+    text-align: center;
+}
+
+.about-subtitle {
+    color: #778477;
+    line-height: 1.8;
+    margin: 0 auto 35px;
+    max-width: 650px;
+}
+
+.about-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    text-align: left;
+}
+
+.about-card {
+    background: white;
+    padding: 30px 25px;
+    border-radius: 20px;
+    border: 1px solid #e8eee3;
+    box-shadow: 0 8px 25px rgba(31,68,41,.045);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.about-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(31,68,41,.10);
+}
+
+.about-card-icon {
+    width: 53px;
+    height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: #edf5e8;
+    font-size: 25px;
+    margin-bottom: 20px;
+}
+
+.about-card h3 {
+    color: #245438;
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+
+.about-card p {
+    color: #718074;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.about-statement {
+    background: #eaf1e3;
+    padding: 55px 30px;
+    border-radius: 25px;
+    text-align: center;
+    margin: 45px 0 75px;
+}
+
+.about-statement h2 {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    color: #19452e;
+    margin: 0 0 15px;
+}
+
+.about-statement p {
+    max-width: 720px;
+    margin: auto;
+    line-height: 1.9;
+    color: #607361;
+}
+
+.about-contact {
+    background: linear-gradient(130deg, #153f2b, #286744);
+    padding: 55px 35px;
+    border-radius: 25px;
+    color: white;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+}
+
+.about-contact h2 {
+    font-family: Georgia, serif;
+    font-size: 35px;
+    margin: 0 0 15px;
+    color: white;
+}
+
+.about-contact p {
+    color: #e0eadf;
+    line-height: 1.8;
+}
+
+.about-contact-details {
+    display: grid;
+    gap: 15px;
+}
+
+.about-contact-item {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.13);
+    padding: 18px 20px;
+    border-radius: 14px;
+    color: white;
+    text-decoration: none;
+    transition: background .2s ease;
+    overflow-wrap: anywhere;
+}
+
+.about-contact-item:hover {
+    background: rgba(255,255,255,.17);
+    color: white;
+}
+
+.about-contact-item small {
+    display: block;
+    color: #c7ddc5;
+    margin-bottom: 5px;
+}
+
+@media(max-width: 750px) {
+    .about-hero {
+        min-height: 350px;
+        padding: 60px 25px;
+    }
+
+    .about-intro,
+    .about-contact {
+        grid-template-columns: 1fr;
+    }
+
+    .about-intro {
+        padding: 55px 0;
+        gap: 30px;
+    }
+
+    .about-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-pillars {
+        padding: 35px 0;
+    }
+
+    .about-statement {
+        margin: 35px 0 50px;
+    }
+}
+</style>
+
+<div class="about-page">
+
+    <section class="about-hero">
+        <div class="about-hero-content">
+            <span class="about-eyebrow">Our Story · Our Purpose</span>
+            <h1>Growing Together.<br>Connecting Through Trust.</h1>
+            <p>
+                Bringing farmers and customers closer through a
+                transparent digital marketplace, where fresh
+                produce meets convenience and opportunity.
+            </p>
+        </div>
+    </section>
+
+    <div class="about-container">
+
+        <section class="about-intro">
+            <div>
+                <span class="about-eyebrow" style="color:#56804d;">
+                    Welcome to KrishiSetu
+                </span>
+
+                <h2>A Bridge Between Farms and Homes</h2>
+
+                <p>
+                    KrishiSetu is a digital agricultural marketplace
+                    designed to connect farmers directly with customers.
+                    We believe that farmers deserve better opportunities
+                    and customers deserve convenient access to fresh
+                    agricultural products.
+                </p>
+
+                <p>
+                    By reducing unnecessary intermediaries and making
+                    the buying and selling process more transparent,
+                    we aim to create a more connected agricultural
+                    community.
+                </p>
+            </div>
+
+            <div class="about-visual">
+                <div class="about-visual-symbol">🌱</div>
+                <div class="about-visual-label">
+                    From Our Farms to Your Homes
+                </div>
+            </div>
+        </section>
+
+        <section class="about-pillars">
+            <span class="about-eyebrow" style="color:#56804d;">
+                What Drives Us
+            </span>
+
+            <h2 class="about-heading">Our Mission & Values</h2>
+
+            <p class="about-subtitle">
+                We are building a marketplace around the people
+                who grow our food and the people who depend on it.
+            </p>
+
+            <div class="about-card-grid">
+
+                <article class="about-card">
+                    <div class="about-card-icon">🌾</div>
+                    <h3>Support Farmers</h3>
+                    <p>
+                        Help farmers reach customers directly and
+                        create better opportunities to showcase
+                        their agricultural produce.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <div class="about-card-icon">🤝</div>
+                    <h3>Build Trust</h3>
+                    <p>
+                        Encourage transparent transactions through
+                        farmer verification, clear product details
+                        and a reliable marketplace experience.
+                    </p>
+                </article>
+
+                <article class="about-card">
+                    <div class="about-card-icon">🥬</div>
+                    <h3>Connect Communities</h3>
+                    <p>
+                        Make it easier for households and businesses
+                        to discover and purchase agricultural
+                        products from farmers.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="about-statement">
+            <span class="about-eyebrow" style="color:#56804d;">
+                Our Vision
+            </span>
+
+            <h2>A Better Connection for Agriculture</h2>
+
+            <p>
+                Our vision is to build a transparent, accessible
+                and farmer-friendly digital ecosystem that strengthens
+                the connection between agricultural communities
+                and consumers.
+            </p>
+        </section>
+
+        <section class="about-contact">
+            <div>
+                <span class="about-eyebrow">We Are Here to Help</span>
+
+                <h2>Let's Stay Connected.</h2>
+
+                <p>
+                    Have a question, suggestion or need assistance
+                    with KrishiSetu? We would love to hear from you.
+                    Reach out to our support team.
+                </p>
+            </div>
+
+            <div class="about-contact-details">
+                <a class="about-contact-item"
+                   href="mailto:support@krishisetu.in">
+                    <small>Email Us</small>
+                    support@krishisetu.in
+                </a>
+
+                <a class="about-contact-item"
+                   href="tel:7338525431">
+                    <small>Call Us</small>
+                    +91 73385 25431
+                </a>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}

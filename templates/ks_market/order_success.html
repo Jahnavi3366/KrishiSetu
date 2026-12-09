@@ -1,0 +1,259 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block content %}
+
+<style>
+    .success-wrapper {
+        max-width: 850px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    .success-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 38px;
+        text-align: center;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        border: 1px solid #e8eee7;
+    }
+
+    .success-icon {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        background: #e4f5e8;
+        color: #218838;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 46px;
+        margin: 0 auto 20px;
+        font-weight: bold;
+    }
+
+    .success-card h1 {
+        color: #246b36;
+        margin-bottom: 10px;
+    }
+
+    .success-message {
+        color: #68756a;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+
+    .order-summary {
+        background: #f7faf6;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: left;
+        margin: 25px 0;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e4ebe2;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        color: #68756a;
+    }
+
+    .summary-value {
+        color: #263b2b;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .order-total {
+        color: #218838;
+        font-size: 21px;
+        font-weight: bold;
+    }
+
+    .delivery-box {
+        background: #fffdf4;
+        border: 1px solid #f0e8c8;
+        border-radius: 12px;
+        padding: 18px;
+        text-align: left;
+        margin-top: 20px;
+    }
+
+    .delivery-box h3 {
+        color: #435b35;
+        margin-top: 0;
+    }
+
+    .success-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    .success-button {
+        display: inline-block;
+        padding: 13px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .primary-button {
+        background: #287a3d;
+        color: white;
+    }
+
+    .primary-button:hover {
+        background: #1e612f;
+        color: white;
+    }
+
+    .secondary-button {
+        background: #edf4ed;
+        color: #286b38;
+    }
+
+    .secondary-button:hover {
+        background: #dcebdd;
+        color: #1e612f;
+    }
+
+    @media (max-width: 600px) {
+        .success-card {
+            padding: 23px 16px;
+        }
+
+        .summary-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .summary-value {
+            text-align: left;
+        }
+    }
+</style>
+
+<div class="success-wrapper">
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p class="success-message">
+            Thank you for shopping with KrishiSetu.
+            Your order has been received successfully.
+            You can view its details and track its status from My Orders.
+        </p>
+
+        <div class="order-summary">
+
+            <h2 style="color:#315d38; margin-top:0;">
+                Order Summary
+            </h2>
+
+            <div class="summary-row">
+                <span class="summary-label">Order Number</span>
+                <span class="summary-value">
+                    {{ order.order_number }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Order Date</span>
+                <span class="summary-value">
+                    {{ order.created_at|date:"d M Y, h:i A" }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Order Status</span>
+                <span class="summary-value">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Payment Method</span>
+                <span class="summary-value">
+                    {% if order.payment_method %}
+                        {{ order.get_payment_method_display }}
+                    {% else %}
+                        Cash on Delivery
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Payment Status</span>
+                <span class="summary-value">
+                    {{ order.get_payment_status_display }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Total Amount</span>
+                <span class="summary-value order-total">
+                    ₹{{ order.total_amount }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="delivery-box">
+
+            <h3>Delivery Address</h3>
+
+            <p>
+                <strong>{{ order.delivery_recipient_name }}</strong>
+            </p>
+
+            <p>{{ order.delivery_phone }}</p>
+
+            <p>{{ order.delivery_address }}</p>
+
+            <p style="color:#68756a; font-size:13px;">
+                Payment will be collected when your order is delivered.
+            </p>
+
+        </div>
+
+        <div class="success-actions">
+
+            <a href="{% url 'order_detail' order.id %}"
+               class="success-button primary-button">
+                View Order Details
+            </a>
+
+            <a href="{% url 'my_orders' %}"
+               class="success-button secondary-button">
+                My Orders
+            </a>
+
+            <a href="{% url 'marketplace' %}"
+               class="success-button secondary-button">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

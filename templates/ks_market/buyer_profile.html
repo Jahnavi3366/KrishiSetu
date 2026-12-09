@@ -1,0 +1,553 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Buyer Profile | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.buyer-page {
+    min-height: 85vh;
+    background: #f5f8f2;
+    padding: 38px 20px 65px;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.buyer-container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.buyer-heading {
+    margin-bottom: 28px;
+}
+
+.buyer-heading .eyebrow {
+    color: #54845a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.buyer-heading h1 {
+    color: #244b2d;
+    font-size: 32px;
+    margin: 9px 0;
+    font-weight: 800;
+}
+
+.buyer-heading p {
+    color: #758274;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.buyer-welcome {
+    background: linear-gradient(120deg, #214e2d, #43834b);
+    color: white;
+    padding: 28px 30px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 10px 25px rgba(38, 83, 44, .12);
+}
+
+.buyer-welcome h2 {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.buyer-welcome p {
+    color: #e1f0df;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.buyer-welcome-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.buyer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.buyer-card {
+    background: white;
+    border: 1px solid #e7ede3;
+    border-radius: 19px;
+    padding: 25px;
+    box-shadow: 0 7px 22px rgba(34, 73, 38, .045);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.card-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    background: #eaf3e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.card-heading h2 {
+    color: #2c5032;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.card-heading p {
+    color: #8a9588;
+    font-size: 12px;
+}
+
+.profile-form p {
+    margin-bottom: 17px;
+}
+
+.profile-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #536453;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.profile-form input,
+.profile-form select,
+.profile-form textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #dfe8da;
+    border-radius: 11px;
+    outline: none;
+    background: #fbfcfa;
+    color: #354b35;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.profile-form input:focus,
+.profile-form select:focus,
+.profile-form textarea:focus {
+    border-color: #6b9c67;
+    box-shadow: 0 0 0 3px rgba(78, 137, 73, .08);
+}
+
+.profile-form ul.errorlist {
+    color: #b83c3c;
+    font-size: 12px;
+    padding-left: 18px;
+    margin-top: 6px;
+}
+
+.profile-form .helptext {
+    display: block;
+    color: #929d91;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.buyer-save-btn,
+.verification-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border: none;
+    border-radius: 11px;
+    background: #347343;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.buyer-save-btn:hover,
+.verification-btn:hover {
+    background: #245a31;
+    transform: translateY(-2px);
+}
+
+.verification-intro {
+    color: #778475;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.verification-btn {
+    background: #edf5e9;
+    color: #32673b;
+    border: 1px solid #d8e8d2;
+}
+
+.verification-btn:hover {
+    background: #dcebd7;
+    color: #245a31;
+}
+
+.verification-list {
+    margin-top: 23px;
+    grid-column: 1 / -1;
+}
+
+.verification-list-heading {
+    margin-bottom: 16px;
+}
+
+.verification-list-heading h2 {
+    font-size: 20px;
+    color: #2c5032;
+    margin-bottom: 5px;
+}
+
+.verification-list-heading p {
+    color: #879285;
+    font-size: 13px;
+}
+
+.verification-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.verification-item {
+    background: white;
+    border: 1px solid #e7ede3;
+    border-radius: 15px;
+    padding: 19px;
+    box-shadow: 0 5px 15px rgba(34, 73, 38, .035);
+}
+
+.verification-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.verification-top h3 {
+    color: #345439;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.status-pill {
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff2d8;
+    color: #9a6816;
+}
+
+.status-approved {
+    background: #e0f3e2;
+    color: #28723a;
+}
+
+.status-rejected {
+    background: #fde6e4;
+    color: #b33d37;
+}
+
+.verification-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    color: #829080;
+    font-size: 12px;
+}
+
+.verification-meta strong {
+    color: #526653;
+}
+
+.empty-verification {
+    background: white;
+    border: 1px dashed #cdddc8;
+    border-radius: 15px;
+    padding: 30px 20px;
+    text-align: center;
+    color: #819080;
+    font-size: 13px;
+}
+
+.empty-verification span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.buyer-note {
+    margin-top: 24px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: #edf5e9;
+    color: #587358;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 750px) {
+    .buyer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .verification-items {
+        grid-template-columns: 1fr;
+    }
+
+    .buyer-heading h1 {
+        font-size: 26px;
+    }
+
+    .buyer-welcome {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 450px) {
+    .buyer-page {
+        padding: 25px 12px 45px;
+    }
+
+    .buyer-card {
+        padding: 19px;
+    }
+
+    .buyer-welcome h2 {
+        font-size: 19px;
+    }
+
+    .buyer-welcome-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 25px;
+    }
+
+    .verification-top {
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<section class="buyer-page">
+
+    <div class="buyer-container">
+
+        <div class="buyer-heading">
+            <span class="eyebrow">My Account</span>
+            <h1>Buyer Profile</h1>
+            <p>
+                Manage your personal purchase category,
+                family details and verification requests.
+            </p>
+        </div>
+
+
+        <div class="buyer-welcome">
+
+            <div>
+                <h2>Welcome to your Buyer Profile 🌿</h2>
+                <p>
+                    Keep your profile updated for a smoother
+                    shopping experience with KrishiSetu.
+                </p>
+            </div>
+
+            <div class="buyer-welcome-icon">
+                👤
+            </div>
+
+        </div>
+
+
+        <div class="buyer-grid">
+
+            <!-- Buyer profile form -->
+            <div class="buyer-card">
+
+                <div class="card-heading">
+
+                    <div class="card-icon">👥</div>
+
+                    <div>
+                        <h2>Purchase Profile</h2>
+                        <p>Your household or business details</p>
+                    </div>
+
+                </div>
+
+
+                <form method="post" class="profile-form">
+
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button type="submit" class="buyer-save-btn">
+                        ✓ Save Profile
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Verification information -->
+            <div class="buyer-card">
+
+                <div class="card-heading">
+
+                    <div class="card-icon">🛡️</div>
+
+                    <div>
+                        <h2>Purchase Verification</h2>
+                        <p>Request additional purchase approval</p>
+                    </div>
+
+                </div>
+
+
+                <p class="verification-intro">
+                    Need a higher purchase limit for your household,
+                    hotel, restaurant or special event? Submit your
+                    supporting documents for review by the KrishiSetu
+                    administration team.
+                </p>
+
+
+                <a href="{% url 'submit_buyer_verification' %}"
+                   class="verification-btn">
+                    + Submit Verification
+                </a>
+
+
+                <div class="buyer-note">
+                    <strong>Important:</strong>
+                    Additional purchase limits are subject to
+                    document verification and administrator approval.
+                </div>
+
+            </div>
+
+
+            <!-- Verification history -->
+            <div class="verification-list">
+
+                <div class="verification-list-heading">
+                    <h2>My Verification History</h2>
+                    <p>
+                        Track the status of your submitted documents.
+                    </p>
+                </div>
+
+
+                <div class="verification-items">
+
+                    {% for verification in user.buyer_verifications.all %}
+
+                        <div class="verification-item">
+
+                            <div class="verification-top">
+
+                                <h3>{{ verification.purpose }}</h3>
+
+                                {% if verification.status == "approved" %}
+                                    <span class="status-pill status-approved">
+                                        APPROVED
+                                    </span>
+                                {% elif verification.status == "rejected" %}
+                                    <span class="status-pill status-rejected">
+                                        REJECTED
+                                    </span>
+                                {% else %}
+                                    <span class="status-pill status-pending">
+                                        PENDING
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="verification-meta">
+
+                                <span>
+                                    <strong>Submitted:</strong>
+                                    {{ verification.submitted_at|date:"d M Y" }}
+                                </span>
+
+                                {% if verification.valid_until %}
+                                    <span>
+                                        <strong>Valid until:</strong>
+                                        {{ verification.valid_until|date:"d M Y" }}
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="empty-verification"
+                             style="grid-column: 1 / -1;">
+
+                            <span>📄</span>
+
+                            <strong>No verification documents yet</strong>
+
+                            <p style="margin-top:7px;">
+                                Your submitted verification requests
+                                will appear here.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

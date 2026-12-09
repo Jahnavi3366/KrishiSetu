@@ -1,0 +1,735 @@
+
+{% extends 'ks_market/base.html' %}
+{% load static %}
+
+{% block title %}KrishiSetu | Fresh From Farm to Home{% endblock %}
+
+{% block content %}
+
+<style>
+    .home-page {
+        width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        color: #244d34;
+    }
+
+    .home-page * { box-sizing: border-box; }
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 55px;
+        align-items: center;
+        padding: 75px 7%;
+        background: #f5f7f3;
+    }
+
+    .hero-content {
+        max-width: 600px;
+        width: 100%;
+        margin: auto;
+    }
+
+    .eyebrow {
+        display: inline-block;
+        color: #72934e;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 18px;
+    }
+
+    .hero h1 {
+        font-size: clamp(36px, 5vw, 60px);
+        line-height: 1.12;
+        color: #183f2c;
+        margin: 0 0 22px;
+        letter-spacing: -2px;
+    }
+
+    .hero h1 span,
+    .section-heading h2 span,
+    .about-content h2 span {
+        color: #82a65c;
+    }
+
+    .hero-content > p {
+        color: #68766b;
+        font-size: 16px;
+        line-height: 1.9;
+        max-width: 490px;
+        margin-bottom: 28px;
+    }
+
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .button {
+        display: inline-block;
+        background: #205d3b;
+        color: white;
+        text-decoration: none;
+        padding: 15px 23px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .button:hover {
+        background: #143e29;
+        transform: translateY(-2px);
+    }
+
+    .text-link {
+        color: #205d3b;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .hero-note {
+        margin-top: 35px;
+        color: #829087;
+        font-size: 13px;
+    }
+
+    .hero-note span {
+        color: #c99a42;
+        margin-right: 7px;
+    }
+
+    .hero-image {
+        position: relative;
+        height: 440px;
+        min-width: 0;
+        border-radius: 18px;
+    }
+
+    .hero-image > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 18px;
+    }
+
+    .image-label {
+        position: absolute;
+        bottom: 22px;
+        left: -25px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        background: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px #00000012;
+    }
+
+    .image-label > span {
+        color: #82a65c;
+        font-size: 25px;
+    }
+
+    .image-label strong,
+    .image-label small { display: block; }
+
+    .image-label strong {
+        color: #244d34;
+        font-size: 13px;
+    }
+
+    .image-label small {
+        color: #879187;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .trust-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: #fff;
+        padding: 25px 7%;
+        border-top: 1px solid #edf0eb;
+        border-bottom: 1px solid #edf0eb;
+    }
+
+    .trust-strip div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 13px;
+        padding: 8px;
+        border-right: 1px solid #e8ede6;
+    }
+
+    .trust-strip div:last-child { border-right: none; }
+
+    .trust-strip strong {
+        color: #82a65c;
+        font-size: 22px;
+    }
+
+    .trust-strip span {
+        color: #506153;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .section { padding: 85px 7%; }
+
+    .section-heading {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .section-heading h2,
+    .about-content h2 {
+        color: #183f2c;
+        font-size: clamp(28px, 4vw, 40px);
+        line-height: 1.2;
+        margin: 0 0 14px;
+    }
+
+    .section-heading p {
+        color: #7b887d;
+        font-size: 14px;
+    }
+
+    .categories-section,
+    .benefits-section { background: #fff; }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .category-card {
+        position: relative;
+        height: 330px;
+        overflow: hidden;
+        border-radius: 13px;
+        text-decoration: none;
+        background: #e8eee5;
+        min-width: 0;
+    }
+
+    .category-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s;
+    }
+
+    .category-card:hover img { transform: scale(1.07); }
+
+    .category-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 20%, #102c1de8);
+    }
+
+    .category-info {
+        position: absolute;
+        z-index: 1;
+        bottom: 20px;
+        left: 18px;
+        right: 15px;
+        color: white;
+    }
+
+    .category-info span {
+        font-size: 9px;
+        letter-spacing: 1.5px;
+        color: #d5e7c6;
+    }
+
+    .category-info h3 {
+        font-size: 23px;
+        margin: 9px 0;
+    }
+
+    .category-info p {
+        font-size: 12px;
+        margin: 0;
+        color: #e5eee7;
+    }
+
+    .about-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 65px;
+        align-items: center;
+        padding: 85px 7%;
+        background: #f1f5ee;
+    }
+
+    .about-image {
+        height: 420px;
+        min-width: 0;
+    }
+
+    .about-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 15px;
+    }
+
+    .about-content { min-width: 0; }
+
+    .about-content p {
+        color: #69776b;
+        font-size: 14px;
+        line-height: 1.9;
+        margin: 20px 0;
+    }
+
+    .about-points { margin: 25px 0; }
+
+    .about-points div {
+        margin: 13px 0;
+        color: #526157;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .about-points span {
+        color: #82a65c;
+        margin-right: 10px;
+    }
+
+    .benefit-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .benefit-card {
+        background: #f7f9f5;
+        border: 1px solid #edf0eb;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        transition: .2s;
+    }
+
+    .benefit-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px #0000000b;
+    }
+
+    .benefit-icon {
+        font-size: 35px;
+        margin-bottom: 15px;
+    }
+
+    .benefit-card h3 {
+        color: #244d34;
+        font-size: 18px;
+    }
+
+    .benefit-card p {
+        color: #7b887d;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .process-section {
+        background: #f1f5ee;
+        padding: 80px 7%;
+    }
+
+    .process-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 25px;
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .process-grid > div {
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid #e8ede6;
+    }
+
+    .process-grid > div > span {
+        color: #82a65c;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .process-grid h3 {
+        color: #244d34;
+        font-size: 18px;
+    }
+
+    .process-grid p {
+        color: #7b887d;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .join-section {
+        background: #17452f;
+        padding: 75px 7%;
+        text-align: center;
+        color: white;
+    }
+
+    .join-section .eyebrow { color: #c5dcae; }
+
+    .join-section h2 {
+        font-size: clamp(28px, 4vw, 40px);
+        margin: 0 0 15px;
+    }
+
+    .join-section > p {
+        color: #d5e4d8;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 600px;
+        margin: 0 auto 25px;
+    }
+
+    .button-light {
+        background: #fff;
+        color: #205d3b;
+    }
+
+    .button-light:hover {
+        background: #e8f2e8;
+        color: #205d3b;
+    }
+
+    .button-outline {
+        border: 1px solid #d5e4d8;
+        background: transparent;
+        color: white;
+    }
+
+    .button-outline:hover {
+        background: #ffffff18;
+        color: white;
+    }
+
+    .join-section .hero-actions { justify-content: center; }
+
+    @media(max-width: 950px) {
+        .hero {
+            gap: 30px;
+            padding: 55px 5%;
+        }
+
+        .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .about-section { gap: 35px; }
+        .category-card { height: 300px; }
+    }
+
+    @media(max-width: 650px) {
+        .hero {
+            grid-template-columns: 1fr;
+            padding: 45px 6%;
+        }
+
+        .hero-image { height: 300px; }
+
+        .image-label {
+            left: 10px;
+            bottom: 10px;
+        }
+
+        .trust-strip {
+            grid-template-columns: 1fr;
+            padding: 15px;
+        }
+
+        .trust-strip div {
+            border-right: none;
+            border-bottom: 1px solid #e8ede6;
+            justify-content: flex-start;
+            padding: 13px 20px;
+        }
+
+        .trust-strip div:last-child { border-bottom: none; }
+
+        .section { padding: 55px 6%; }
+
+        .category-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .category-card { height: 250px; }
+
+        .category-info {
+            left: 12px;
+            bottom: 13px;
+        }
+
+        .category-info h3 { font-size: 17px; }
+        .category-info p { font-size: 10px; }
+
+        .about-section {
+            grid-template-columns: 1fr;
+            padding: 55px 6%;
+        }
+
+        .about-image { height: 280px; }
+
+        .benefit-grid,
+        .process-grid { grid-template-columns: 1fr; }
+
+        .process-section,
+        .join-section { padding: 55px 6%; }
+    }
+
+    @media(max-width: 380px) {
+        .category-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="home-page">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">A GREENER WAY TO GROW TOGETHER</span>
+
+            <h1>
+                Fresh From Our Farms,<br>
+                <span>Directly To Your Home.</span>
+            </h1>
+
+            <p>
+                Discover the goodness of farm-fresh produce.
+                Bringing farmers and customers closer through
+                freshness, transparency and trust.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'marketplace' %}" class="button">
+                    Explore Products ↗
+                </a>
+                <a href="#about" class="text-link">
+                    Discover More →
+                </a>
+            </div>
+
+            <div class="hero-note">
+                <span>✦</span>
+                Supporting farmers. Nourishing families.
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img
+                src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85"
+                alt="Fresh vegetables at a farm market"
+            >
+
+            <div class="image-label">
+                <span>✳</span>
+                <div>
+                    <strong>Freshness you can trust</strong>
+                    <small>From farm to family</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section class="trust-strip">
+        <div><strong>01</strong><span>Farm Fresh Produce</span></div>
+        <div><strong>02</strong><span>Transparent Pricing</span></div>
+        <div><strong>03</strong><span>Direct Farmer Connection</span></div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="section categories-section" id="categories">
+        <div class="section-heading">
+            <span class="eyebrow">EXPLORE OUR SELECTION</span>
+            <h2>Nature's Best, <span>Delivered Fresh.</span></h2>
+            <p>Explore fresh produce from our farming community.</p>
+        </div>
+
+        <div class="category-grid">
+            <a href="{% url 'marketplace' %}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=85" alt="Fresh vegetables">
+                <div class="category-info">
+                    <span>01 / FARM FRESH</span>
+                    <h3>Vegetables</h3>
+                    <p>Freshness in every harvest →</p>
+                </div>
+            </a>
+
+            <a href="{% url 'marketplace' %}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=800&q=85" alt="Fresh fruits">
+                <div class="category-info">
+                    <span>02 / NATURE'S SWEETNESS</span>
+                    <h3>Fresh Fruits</h3>
+                    <p>Nature's goodness →</p>
+                </div>
+            </a>
+
+            <a href="{% url 'marketplace' %}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85" alt="Golden grain fields">
+                <div class="category-info">
+                    <span>03 / HARVESTED WITH CARE</span>
+                    <h3>Grains</h3>
+                    <p>Everyday essentials →</p>
+                </div>
+            </a>
+
+            <a href="{% url 'marketplace' %}" class="category-card">
+                <img src="https://images.unsplash.com/photo-1518843875459-f738682238a6?auto=format&fit=crop&w=800&q=85" alt="Fresh leafy greens">
+                <div class="category-info">
+                    <span>04 / FRESH & GREEN</span>
+                    <h3>Green Leafy Vegetables</h3>
+                    <p>Green goodness →</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+        <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85" alt="Beautiful agricultural farmland">
+        </div>
+
+        <div class="about-content">
+            <span class="eyebrow">OUR PURPOSE</span>
+            <h2>More Than a Marketplace. <span>A Connection.</span></h2>
+
+            <p>
+                KrishiSetu is built to create a meaningful connection
+                between farmers and customers. We aim to make farm-fresh
+                products accessible while helping farmers reach customers
+                more directly.
+            </p>
+
+            <div class="about-points">
+                <div><span>✦</span> Empowering farming communities</div>
+                <div><span>✦</span> Encouraging transparent trade</div>
+                <div><span>✦</span> Making fresh produce accessible</div>
+            </div>
+
+            <a href="{% url 'about' %}" class="button">Learn More About Us →</a>
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="section benefits-section">
+        <div class="section-heading">
+            <span class="eyebrow">WHY KRISHISETU</span>
+            <h2>Good for Farmers. <span>Good for Families.</span></h2>
+        </div>
+
+        <div class="benefit-grid">
+            <article class="benefit-card">
+                <div class="benefit-icon">🌱</div>
+                <h3>Direct Connection</h3>
+                <p>A platform that brings farmers and customers closer.</p>
+            </article>
+
+            <article class="benefit-card">
+                <div class="benefit-icon">🤝</div>
+                <h3>Trust & Transparency</h3>
+                <p>Clear product information and transparent pricing.</p>
+            </article>
+
+            <article class="benefit-card">
+                <div class="benefit-icon">🧺</div>
+                <h3>Convenient Shopping</h3>
+                <p>Explore different categories of agricultural produce.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="process-section" id="how-it-works">
+        <div class="section-heading">
+            <span class="eyebrow">A SIMPLE JOURNEY</span>
+            <h2>From Farm to <span>Your Family.</span></h2>
+        </div>
+
+        <div class="process-grid">
+            <div>
+                <span>01</span>
+                <h3>Join KrishiSetu</h3>
+                <p>Register as a farmer or customer.</p>
+            </div>
+
+            <div>
+                <span>02</span>
+                <h3>Discover Produce</h3>
+                <p>Explore products from the farming community.</p>
+            </div>
+
+            <div>
+                <span>03</span>
+                <h3>Connect & Purchase</h3>
+                <p>Experience a convenient marketplace.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- JOIN KRISHISETU -->
+    <section class="join-section" id="join">
+        {% if user.is_authenticated %}
+            {% if user.profile.role == "customer" %}
+                <span class="eyebrow">WELCOME TO KRISHISETU</span>
+                <h2>Fresh Choices Await You.</h2>
+                <p>
+                    Explore fresh produce and manage your purchases
+                    from your customer dashboard.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="button button-light">My Dashboard</a>
+                    <a href="{% url 'marketplace' %}" class="button button-outline">Explore Marketplace</a>
+                </div>
+
+            {% elif user.profile.role == "farmer" %}
+                <span class="eyebrow">WELCOME TO KRISHISETU</span>
+                <h2>Grow Your Farming Journey.</h2>
+                <p>
+                    Manage your farmer account and connect with customers
+                    through KrishiSetu.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'farmer_dashboard' %}" class="button button-light">Farmer Dashboard</a>
+                    <a href="{% url 'marketplace' %}" class="button button-outline">View Marketplace</a>
+                </div>
+
+            {% else %}
+                <span class="eyebrow">WELCOME TO KRISHISETU</span>
+                <h2>Let's Build a Greener Tomorrow.</h2>
+            {% endif %}
+        {% else %}
+            <span class="eyebrow">GROW WITH US</span>
+            <h2>Let's Build a Greener Tomorrow.</h2>
+            <p>
+                Whether you grow or shop, there's a place for you at KrishiSetu.
+            </p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

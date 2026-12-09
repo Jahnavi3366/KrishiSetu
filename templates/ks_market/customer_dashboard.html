@@ -1,0 +1,406 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block content %}
+
+<style>
+.customer-dashboard {
+    background: #f5f7f3;
+    min-height: 85vh;
+    padding: 28px 4%;
+    color: #263b2d;
+}
+
+.dashboard-main {
+    max-width: 1150px;
+    margin: auto;
+    min-width: 0;
+}
+
+.dashboard-welcome {
+    background: linear-gradient(115deg, #17452f, #34734b);
+    color: white;
+    border-radius: 17px;
+    padding: 30px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.dashboard-welcome h1 {
+    font-size: clamp(23px, 3vw, 32px);
+    margin: 0 0 9px;
+}
+
+.dashboard-welcome p {
+    color: #e0eee3;
+    margin: 0;
+    font-size: 14px;
+}
+
+.welcome-icon {
+    font-size: 65px;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+
+.stat-card, .dashboard-section {
+    background: white;
+    border: 1px solid #e8eee7;
+    border-radius: 14px;
+}
+
+.stat-card {
+    padding: 20px;
+}
+
+.stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eaf3eb;
+    color: #286342;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    margin-bottom: 13px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 25px;
+    color: #214b33;
+}
+
+.stat-card span {
+    font-size: 13px;
+    color: #77847a;
+}
+
+.dashboard-section {
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.section-title h2 {
+    font-size: 18px;
+    margin: 0;
+    color: #244d34;
+}
+
+.section-link {
+    color: #286342;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid #e7eee6;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #31533b;
+    transition: .2s;
+}
+
+.quick-action:hover {
+    background: #f3f8f2;
+    border-color: #b9d2bc;
+}
+
+.quick-action-icon {
+    width: 42px;
+    height: 42px;
+    background: #e9f2e9;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.quick-action strong {
+    display: block;
+    font-size: 14px;
+}
+
+.quick-action small {
+    color: #849087;
+    font-size: 11px;
+}
+
+.address-card {
+    border: 1px solid #e2ebe2;
+    background: #f9fcf8;
+    padding: 17px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.address-card strong {
+    color: #294d35;
+}
+
+.address-card p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #68776c;
+    line-height: 1.7;
+}
+
+.default-tag, .order-status {
+    background: #e4f1e5;
+    color: #27603b;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 20px;
+    height: fit-content;
+}
+
+.empty-address, .empty-orders {
+    text-align: center;
+    padding: 25px;
+    background: #f8fbf7;
+    border: 1px dashed #cbdacb;
+    border-radius: 11px;
+    color: #78857a;
+}
+
+.empty-address p, .empty-orders p {
+    font-size: 13px;
+}
+
+.primary-button {
+    display: inline-block;
+    background: #205d3b;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.primary-button:hover {
+    background: #16462d;
+    color: white;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.order-table th {
+    text-align: left;
+    color: #89958b;
+    font-size: 11px;
+    text-transform: uppercase;
+    padding: 12px 9px;
+    border-bottom: 1px solid #edf0eb;
+}
+
+.order-table td {
+    padding: 15px 9px;
+    border-bottom: 1px solid #f0f2ef;
+    font-size: 13px;
+}
+
+@media(max-width: 650px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-welcome {
+        padding: 23px;
+    }
+
+    .welcome-icon {
+        font-size: 42px;
+    }
+
+    .dashboard-section {
+        padding: 16px;
+    }
+
+    .order-table th:nth-child(3),
+    .order-table td:nth-child(3) {
+        display: none;
+    }
+}
+</style>
+
+<div class="customer-dashboard">
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <div>
+                <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}! 🌱</h1>
+                <p>Your fresh and healthy shopping journey starts here.</p>
+            </div>
+            <div class="welcome-icon">🌾</div>
+        </section>
+
+        <section class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <strong>{{ orders_count|default:0 }}</strong>
+                <span>Total Orders</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🛒</div>
+                <strong>{{ cart_count|default:0 }}</strong>
+                <span>Products in Cart</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <strong>{{ addresses.count|default:0 }}</strong>
+                <span>Saved Addresses</span>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-title">
+                <h2>Quick Actions</h2>
+            </div>
+
+            <div class="quick-actions">
+                <a href="{% url 'marketplace' %}" class="quick-action">
+                    <div class="quick-action-icon">🥬</div>
+                    <div>
+                        <strong>Explore Marketplace</strong>
+                        <small>Shop fresh farm products</small>
+                    </div>
+                </a>
+
+                <a href="{% url 'cart' %}" class="quick-action">
+                    <div class="quick-action-icon">🛒</div>
+                    <div>
+                        <strong>View My Cart</strong>
+                        <small>Review selected products</small>
+                    </div>
+                </a>
+
+                <a href="{% url 'my_orders' %}" class="quick-action">
+                    <div class="quick-action-icon">📦</div>
+                    <div>
+                        <strong>Track My Orders</strong>
+                        <small>Check your order history</small>
+                    </div>
+                </a>
+
+                <a href="{% url 'buyer_profile' %}" class="quick-action">
+                    <div class="quick-action-icon">👤</div>
+                    <div>
+                        <strong>Manage My Profile</strong>
+                        <small>Update buyer information</small>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-title">
+                <h2>My Delivery Address</h2>
+                <a href="{% url 'checkout' %}" class="section-link">Manage addresses →</a>
+            </div>
+
+            {% if default_address %}
+                <div class="address-card">
+                    <div>
+                        <strong>{{ default_address.get_label_display }} · {{ default_address.recipient_name }}</strong>
+                        <p>
+                            {{ default_address.phone }}<br>
+                            {{ default_address.full_address }}
+                        </p>
+                    </div>
+                    <span class="default-tag">DEFAULT</span>
+                </div>
+            {% else %}
+                <div class="empty-address">
+                    <div style="font-size:30px;">📍</div>
+                    <strong>No delivery address saved</strong>
+                    <p>Add an address to make your next checkout easier.</p>
+                    <a href="{% url 'checkout' %}" class="primary-button">Add Address</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="dashboard-section">
+            <div class="section-title">
+                <h2>Recent Orders</h2>
+                <a href="{% url 'my_orders' %}" class="section-link">View all →</a>
+            </div>
+
+            {% if recent_orders %}
+                <div style="overflow-x:auto;">
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                                <tr>
+                                    <td>#{{ order.order_number|truncatechars:12 }}</td>
+                                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                                    <td>₹{{ order.total_amount }}</td>
+                                    <td><span class="order-status">{{ order.get_status_display }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-orders">
+                    <div style="font-size:35px;">🧺</div>
+                    <strong>You haven't placed an order yet.</strong>
+                    <p>Discover fresh products directly from farmers.</p>
+                    <a href="{% url 'marketplace' %}" class="primary-button">Start Shopping</a>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+</div>
+
+{% endblock %}

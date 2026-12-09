@@ -1,0 +1,634 @@
+
+{% extends "ks_market/base.html" %}
+
+{% block title %}Farmer Dashboard | KrishiSetu{% endblock %}
+
+{% block content %}
+
+<style>
+.farmer-dashboard {
+    max-width: 1250px;
+    margin: 25px auto;
+    padding: 20px;
+    color: #263b2d;
+}
+
+.dashboard-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #123f2b, #246b43, #57945b);
+    color: white;
+    border-radius: 20px;
+    padding: 38px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(24, 77, 48, .15);
+}
+
+.dashboard-hero:after {
+    content: "🌿";
+    position: absolute;
+    right: 45px;
+    top: 5px;
+    font-size: 110px;
+    opacity: .13;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    padding: 7px 13px;
+    border-radius: 25px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.dashboard-hero h1 {
+    font-size: 31px;
+    margin: 0 0 12px;
+}
+
+.dashboard-hero p {
+    max-width: 600px;
+    line-height: 1.7;
+    color: #e5f3e8;
+    margin: 0;
+}
+
+.verification-panel {
+    background: white;
+    border: 1px solid #e6eee3;
+    border-radius: 15px;
+    padding: 19px 23px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,.035);
+}
+
+.verification-panel h3 {
+    font-size: 16px;
+    margin: 0 0 5px;
+    color: #244c32;
+}
+
+.verification-panel p {
+    margin: 0;
+    color: #829082;
+    font-size: 13px;
+}
+
+.status {
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.approved {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 27px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8eee5;
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 5px 17px rgba(0,0,0,.035);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(0,0,0,.07);
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf6eb;
+    border-radius: 12px;
+    font-size: 21px;
+    margin-bottom: 16px;
+}
+
+.stat-card p {
+    color: #829082;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.stat-card h2 {
+    color: #205b38;
+    font-size: 29px;
+    margin: 0;
+}
+
+.stat-note {
+    color: #91a091;
+    font-size: 11px;
+    margin-top: 9px;
+}
+
+.dashboard-section {
+    background: white;
+    border: 1px solid #e8eee5;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.035);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    font-size: 20px;
+    color: #205b38;
+    margin: 0;
+}
+
+.section-subtitle {
+    color: #899589;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.small-link {
+    color: #267044;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.small-link:hover {
+    text-decoration: underline;
+}
+
+.alert-box {
+    background: #fff9e9;
+    border: 1px solid #f2e2b7;
+    border-radius: 13px;
+    padding: 16px 19px;
+    margin-bottom: 20px;
+}
+
+.alert-box h3 {
+    color: #92651b;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.alert-box p {
+    color: #866f46;
+    font-size: 13px;
+    margin: 0;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.inventory-table th {
+    text-align: left;
+    background: #f5f8f2;
+    color: #60715f;
+    font-size: 12px;
+    padding: 14px 12px;
+}
+
+.inventory-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf1e9;
+    font-size: 13px;
+    color: #405442;
+}
+
+.inventory-table tr:last-child td {
+    border-bottom: none;
+}
+
+.stock-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stock-good {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.stock-low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.stock-empty {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    background: #f8faf6;
+    border-radius: 13px;
+}
+
+.empty-state .empty-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.empty-state h3 {
+    color: #315c3d;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #849084;
+    font-size: 13px;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.action-card {
+    text-decoration: none;
+    display: block;
+    background: #f5f9f2;
+    border: 1px solid #e6eee1;
+    border-radius: 15px;
+    padding: 22px;
+    transition: .2s;
+}
+
+.action-card:hover {
+    background: #eaf4e6;
+    transform: translateY(-4px);
+}
+
+.action-icon {
+    font-size: 27px;
+    margin-bottom: 13px;
+}
+
+.action-card h3 {
+    color: #285c38;
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.action-card p {
+    color: #819081;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-item {
+    padding: 17px;
+    background: #f7faf5;
+    border-radius: 12px;
+}
+
+.profile-item span {
+    display: block;
+    color: #849084;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.profile-item strong {
+    display: block;
+    color: #315c3d;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 950px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .farmer-dashboard {
+        padding: 12px;
+        margin: 12px auto;
+    }
+
+    .dashboard-hero {
+        padding: 26px 22px;
+    }
+
+    .dashboard-hero h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-hero:after {
+        right: 12px;
+        font-size: 75px;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .dashboard-section {
+        padding: 17px;
+    }
+
+    .action-grid,
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-table {
+        min-width: 580px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+}
+</style>
+
+<div class="farmer-dashboard">
+
+    <section class="dashboard-hero">
+        <div class="hero-content">
+            <span class="hero-tag">KRISHISETU FARMER PORTAL</span>
+
+            <h1>
+                Welcome,
+                {{ request.user.first_name|default:request.user.username }}!
+            </h1>
+
+            <p>
+                Your farm, your products, your growth.
+                Manage your crop inventory and keep track of your available stock
+                from one place.
+            </p>
+        </div>
+    </section>
+
+    <section class="verification-panel">
+        <div>
+            <h3>Farmer Verification</h3>
+            <p>Your account approval status</p>
+        </div>
+
+        {% if profile.verification_status == "approved" %}
+            <span class="status approved">✓ Approved</span>
+        {% elif profile.verification_status == "rejected" %}
+            <span class="status rejected">Rejected</span>
+        {% else %}
+            <span class="status pending">
+                {{ profile.verification_status|default:"Pending" }}
+            </span>
+        {% endif %}
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">🌾</div>
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+            <div class="stat-note">All your listed crops</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <p>Available Products</p>
+            <h2>{{ available_products }}</h2>
+            <div class="stat-note">Products with stock available</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <p>Low Stock Products</p>
+            <h2>{{ low_stock_count }}</h2>
+            <div class="stat-note">Stock of 5 kg or less</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🚫</div>
+            <p>Out of Stock</p>
+            <h2>{{ out_of_stock_products }}</h2>
+            <div class="stat-note">Products needing restocking</div>
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+            <div>
+                <h2>Crop Inventory</h2>
+                <div class="section-subtitle">
+                    Monitor the quantity of your listed products.
+                </div>
+            </div>
+
+            <a href="{% url 'my_products' %}" class="small-link">
+                View All Products →
+            </a>
+        </div>
+
+        {% if low_stock_count > 0 %}
+            <div class="alert-box">
+                <h3>⚠️ Stock Attention Required</h3>
+                <p>
+                    You have {{ low_stock_count }} product(s) with 5 kg or less
+                    remaining. Consider updating your stock.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if crops %}
+            <div class="table-scroll">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price per kg</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for crop in crops %}
+                            <tr>
+                                <td><strong>{{ crop }}</strong></td>
+
+                                <td>{{ crop.quantity }} kg</td>
+
+                                <td>₹{{ crop.price_per_kg }}</td>
+
+                                <td>
+                                    {% if crop.quantity <= 0 %}
+                                        <span class="stock-badge stock-empty">
+                                            Out of Stock
+                                        </span>
+                                    {% elif crop.quantity <= 5 %}
+                                        <span class="stock-badge stock-low">
+                                            Low Stock
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-badge stock-good">
+                                            Available
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🌱</div>
+                <h3>No Products Listed Yet</h3>
+                <p>Add your first crop to start selling through KrishiSetu.</p>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-header">
+            <div>
+                <h2>Quick Actions</h2>
+                <div class="section-subtitle">
+                    Everything you need to manage your farm.
+                </div>
+            </div>
+        </div>
+
+        <div class="action-grid">
+
+            <a href="{% url 'add_crop' %}" class="action-card">
+                <div class="action-icon">➕</div>
+                <h3>Add New Crop</h3>
+                <p>List a new crop and make it available to customers.</p>
+            </a>
+
+            <a href="{% url 'my_products' %}" class="action-card">
+                <div class="action-icon">🧺</div>
+                <h3>My Products</h3>
+                <p>View and manage all your listed agricultural products.</p>
+            </a>
+
+            <a href="{% url 'marketplace' %}" class="action-card">
+                <div class="action-icon">🛍️</div>
+                <h3>Marketplace</h3>
+                <p>Explore the KrishiSetu marketplace.</p>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+            <div>
+                <h2>My Farmer Profile</h2>
+                <div class="section-subtitle">
+                    Your registered account information.
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+
+            <div class="profile-item">
+                <span>Full Name</span>
+                <strong>
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </strong>
+            </div>
+
+            <div class="profile-item">
+                <span>Username</span>
+                <strong>{{ request.user.username }}</strong>
+            </div>
+
+            <div class="profile-item">
+                <span>Email Address</span>
+                <strong>
+                    {{ request.user.email|default:"Not provided" }}
+                </strong>
+            </div>
+
+            <div class="profile-item">
+                <span>Account Type</span>
+                <strong>{{ profile.role|title }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
