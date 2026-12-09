@@ -4,6 +4,7 @@ import os
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+IS_VERCEL = os.environ.get("VERCEL") == "1"
 
 # --------------------------------------------------
 # SECURITY
@@ -95,8 +96,8 @@ ASGI_APPLICATION = "krishi_config.asgi.application"
 
 # --------------------------------------------------
 # DATABASE
-# Local computer: SQLite
-# Render: PostgreSQL using DATABASE_URL
+# Local development: SQLite
+# Production: Neon PostgreSQL
 # --------------------------------------------------
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -105,10 +106,15 @@ if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.config(
             default=DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=0 if IS_VERCEL else 600,
             ssl_require=not DEBUG,
         )
     }
+elif not DEBUG:
+    raise ValueError(
+        "DATABASE_URL is required in production. "
+        "Configure your Neon PostgreSQL connection in Vercel."
+    )
 else:
     DATABASES = {
         "default": {
@@ -164,18 +170,27 @@ STORAGES = {
 
 # --------------------------------------------------
 # MEDIA AND PRIVATE UPLOADS
-# Configure persistent storage paths on Render.
+# Vercel filesystem is temporary.
+# External persistent storage is still required.
 # --------------------------------------------------
 
+if IS_VERCEL:
+    DEFAULT_MEDIA_ROOT = Path("/tmp/krishisetu/media")
+    DEFAULT_PRIVATE_UPLOAD_ROOT = Path("/tmp/krishisetu/private_uploads")
+else:
+    DEFAULT_MEDIA_ROOT = BASE_DIR / "media"
+    DEFAULT_PRIVATE_UPLOAD_ROOT = BASE_DIR / "private_uploads"
+
 MEDIA_URL = "/media/"
+
 MEDIA_ROOT = Path(
-    os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media"))
+    os.environ.get("MEDIA_ROOT", str(DEFAULT_MEDIA_ROOT))
 )
 
 PRIVATE_UPLOAD_ROOT = Path(
     os.environ.get(
         "PRIVATE_UPLOAD_ROOT",
-        str(BASE_DIR / "private_uploads")
+        str(DEFAULT_PRIVATE_UPLOAD_ROOT)
     )
 )
 
