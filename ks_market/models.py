@@ -2,15 +2,14 @@
 import uuid
 
 from django.conf import settings
-from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.contrib.auth.models import User
 
+from .storage import PrivateSupabaseStorage
 
-# Private storage for verification documents
-private_storage = FileSystemStorage(
-    location=settings.BASE_DIR / "private_uploads"
-)
+
+# Private Supabase storage for verification documents
+private_storage = PrivateSupabaseStorage()
 
 
 class UserProfile(models.Model):
